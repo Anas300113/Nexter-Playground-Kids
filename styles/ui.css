@@ -1,0 +1,287 @@
+:root.reduce-motion *,
+:root.reduce-motion *::before,
+:root.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-contrast="high"] body,
+:root[data-contrast="high"] .card,
+:root[data-contrast="high"] .game-card,
+:root[data-contrast="high"] #camera-container,
+:root[data-contrast="high"] #hud {
+  color: var(--color-text);
+  background: var(--color-page);
+  border-color: #fff;
+}
+
+:root[data-contrast="high"] .game-card-desc,
+:root[data-contrast="high"] .game-subtitle,
+:root[data-contrast="high"] .hud-label {
+  color: var(--color-muted);
+}
+
+:root.seated-mode [data-requires-standing="true"]::after {
+  content: "Seated mode";
+  display: block;
+  color: var(--color-focus);
+  font-size: 0.9rem;
+}
+
+.shell-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 auto 0.75rem;
+}
+
+.shell-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  color: var(--color-text);
+  background: #342c68;
+  border: 2px solid rgb(255 255 255 / 30%);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shell-button:hover,
+.shell-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.game-pause-button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 12;
+}
+
+.playground-hub-card {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.carousel-wrapper {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.game-card {
+  position: relative;
+  min-width: 0;
+  height: 340px;
+  padding: 1rem 0.75rem;
+  background: var(--color-surface);
+}
+
+.game-card::before {
+  content: "";
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 0.4rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgb(56 189 248 / 24%), rgb(236 72 153 / 20%));
+}
+
+.game-card[data-game="puppy"]::before { content: "🐶  🎈"; }
+.game-card[data-game="fruits"]::before { content: "🍉  ✨"; }
+.game-card[data-game="pets"]::before { content: "🐹  🌼"; }
+.game-card[data-game="cosmic"]::before { content: "🚀  ☄️"; }
+.game-card[data-game="strike-lane"]::before { content: "🎳  ⭐"; }
+.game-card[data-game="beat-hopper"]::before { content: "🎵  🦘"; }
+
+.game-card[data-game]::before {
+  font-size: 1.8rem;
+  animation: preview-float 2.4s ease-in-out infinite alternate;
+}
+
+.game-card .game-card-icon {
+  display: none;
+}
+
+@keyframes preview-float {
+  to { transform: translateY(-5px); }
+}
+
+.game-card h3 {
+  font-size: clamp(1rem, 1.3vw, 1.35rem);
+}
+
+.game-card-desc {
+  font-size: clamp(0.88rem, 1vw, 1rem);
+  color: #f1f5f9;
+}
+
+.game-card-meta {
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.game-card .btn-play-game {
+  min-height: 48px;
+  font-size: clamp(0.9rem, 1vw, 1.05rem);
+  border: 4px solid transparent;
+  background:
+    linear-gradient(#ec4899, #ec4899) padding-box,
+    conic-gradient(var(--color-focus) var(--hold-progress, 0%), rgb(255 255 255 / 30%) 0) border-box;
+}
+
+.game-card.is-last-played {
+  outline: 4px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.game-card .coming-soon {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.shell-dialog {
+  width: min(900px, 96vw);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  color: var(--color-text);
+  background: var(--color-panel);
+  border: 2px solid rgb(255 255 255 / 35%);
+  border-radius: var(--radius-card);
+  padding: clamp(1rem, 3vw, 2rem);
+  box-shadow: var(--shadow-card);
+}
+
+.shell-dialog h2 {
+  margin-bottom: 0.7rem;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 1.2rem;
+  margin: 1.25rem 0;
+  text-align: left;
+}
+
+.setting-row {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.setting-row select,
+.setting-row input {
+  min-height: 44px;
+  padding: 0.5rem;
+  color: #111;
+  background: #fff;
+  border: 2px solid #64748b;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.onboarding-icon {
+  font-size: clamp(4rem, 10vw, 7rem);
+  margin: 1rem 0;
+}
+
+.onboarding-step {
+  min-height: 12rem;
+}
+
+.onboarding-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem;
+}
+
+.onboarding-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+
+.onboarding-dot[aria-current="step"] {
+  background: var(--color-focus);
+}
+
+.calibration-guide {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 auto 1rem;
+  color: var(--color-muted);
+}
+
+.calibration-guide span {
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+}
+
+.calibration-guide [data-state="good"] {
+  color: #052e16;
+  background: #86efac;
+}
+
+.tracking-warning {
+  display: none;
+  margin: 0.5rem auto;
+  padding: 0.7rem 1rem;
+  max-width: 34rem;
+  color: #111;
+  background: #fde68a;
+  border-radius: 0.8rem;
+  font-weight: 700;
+}
+
+.tracking-warning.active {
+  display: block;
+}
+
+.screen-overlay:focus {
+  outline: none;
+}
+
+.shell-dialog button + button {
+  margin-left: 0.5rem;
+}
+
+@media (max-width: 1200px) {
+  .carousel-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 992px) {
+  .game-card { height: 300px; }
+}
+
+@media (max-width: 600px) {
+  .screen-overlay { padding: 12px; }
+  .playground-hub-card {
+    width: 100%;
+    max-height: calc(100% - 24px);
+    padding: 1rem !important;
+  }
+  .settings-grid { grid-template-columns: 1fr; }
+  .carousel-wrapper { grid-template-columns: 1fr; }
+  .game-card { height: 280px; }
+  .game-title { font-size: 2rem; }
+  .game-subtitle { margin-bottom: 1rem; }
+}

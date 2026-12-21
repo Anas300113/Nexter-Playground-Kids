@@ -11,6 +11,11 @@ import { Balloon, PuppyPuppet } from './modules/games/puppy.js';
 import { Fruit, FruitPiece } from './modules/games/fruits.js';
 import { Pet } from './modules/games/pets.js';
 import { Meteor } from './modules/games/cosmic.js';
+import { GAME_REGISTRY } from './src/games/registry.js';
+import { getOnboardingSteps, hasSeenOnboarding, markOnboardingSeen } from './src/shell/onboarding.js';
+import { MenuController } from './src/shell/menu.js';
+import { applyAccessibilitySettings, loadSettings, saveSettings } from './src/shell/settings.js';
+import { TUNING } from './src/config/tuning.js';
 
 // ==========================================
 // Main Unified Game Engine Coordinator
@@ -19,6 +24,13 @@ class GameEngine {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
     this.ctx = this.canvas.getContext('2d');
+    this.threeCanvas = document.getElementById('game-3d-canvas');
+    this.threeGames = null;
+    this.gameSelectionToken = 0;
+    this.pendingThrow = false;
+    this.pendingJump = false;
+    this.pendingSwing = null;
+    this.roundNeedsReset = true;
     
     // Bind Screen DOM components
     this.screenWelcome = document.getElementById('screen-welcome');
@@ -26,6 +38,9 @@ class GameEngine {
     this.screenCountdown = document.getElementById('screen-countdown');
     this.screenLevelUp = document.getElementById('screen-levelup');
     this.screenGameOver = document.getElementById('screen-gameover');
+    this.screenOnboarding = document.getElementById('screen-onboarding');
+    this.screenSettings = document.getElementById('screen-settings');
+    this.screenPause = document.getElementById('screen-pause');
     
     // Stats elements
     this.scoreValEl = document.getElementById('score-val');
@@ -35,8 +50,8 @@ class GameEngine {
     this.heartsValEl = document.getElementById('hearts-val');
     
     // Playground State Router
-    this.gameMode = 'puppy'; // puppy, fruits, pets, cosmic
-    this.gameState = 'welcome'; // welcome, playing, levelup, gameover
+    this.gameMode = 'puppy'; // puppy, fruits, pets, cosmic, strike-lane, beat-hopper
+    this.gameState = 'welcome'; // welcome, onboarding, countdown, playing, paused, levelup, results
     this.score = 0;
     this.level = 1;
     this.timeLeft = 60;
@@ -44,6 +59,20 @@ class GameEngine {
     this.speedMultiplier = 1.2;
     this.speedSlider = document.getElementById('speed-slider');
     this.speedMultiplierValEl = document.getElementById('speed-multiplier-val');
+    this.settings = loadSettings();
+    this.applySettings();
+    this.onboardingGame = null;
+    this.onboardingStep = 0;
+    this.countdownInterval = null;
+    this.lastTrackedAt = null;
+    this.wasTracking = false;
+    this.handsUpSince = null;
+    this.lastHandsUp = false;
+    this.lastWristMoving = false;
+    this.menuController = new MenuController(
+      document.querySelectorAll('.btn-play-game'),
+      { holdMs: this.settings.holdSelectMs, onSelect: (gameId) => this.selectGame(gameId) }
+    );
     
     this.tracker = new PoseTracker();
     this.puppy = null;
@@ -91,11 +120,20 @@ class GameEngine {
     playButtons.forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const chosenGame = btn.getAttribute('data-game');
-        this.gameMode = chosenGame;
         sfx.playBounce();
-        this.transitionToState('playing');
+        this.selectGame(chosenGame);
       });
     });
+
+    document.getElementById('btn-open-settings').addEventListener('click', () => this.openSettings());
+    document.getElementById('btn-close-settings').addEventListener('click', () => this.closeSettings());
+    document.getElementById('btn-onboarding-next').addEventListener('click', () => this.advanceOnboarding());
+    document.getElementById('btn-onboarding-skip').addEventListener('click', () => this.finishOnboarding());
+    document.getElementById('btn-pause').addEventListener('click', () => this.pauseGame(false));
+    document.getElementById('btn-resume').addEventListener('click', () => this.resumeGame());
+    document.getElementById('btn-pause-menu').addEventListener('click', () => this.returnToMenu());
+    document.getElementById('btn-results-menu').addEventListener('click', () => this.returnToMenu());
+    this.bindSettingsControls();
 
     // Level Up transition button
     document.getElementById('btn-next-level').addEventListener('click', () => {
@@ -105,18 +143,83 @@ class GameEngine {
     // Restart Game button
     document.getElementById('btn-restart').addEventListener('click', () => {
       sfx.playBounce();
-      this.score = 0;
-      this.level = 1;
-      this.lives = 5;
-      this.timeLeft = 60;
-      this.transitionToState('playing');
+      this.resetGame();
+      this.startCountdown();
     });
 
     // Keyboard Fallback Controls (Arrow Left/Right for movement, Space for jump)
     window.addEventListener('keydown', (e) => {
+      const modal = document.querySelector('.screen-overlay.active[aria-modal="true"]');
+      if (e.key === 'Escape') {
+        if (this.screenSettings.classList.contains('active')) {
+          this.closeSettings();
+          return;
+        }
+        if (this.gameState === 'onboarding') {
+          this.finishOnboarding();
+          return;
+        }
+        if (this.gameState === 'paused') {
+          this.resumeGame();
+          return;
+        }
+      }
+      if (e.key === 'Tab' && modal) {
+        const focusable = [...modal.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        )].filter((element) => element.getClientRects().length);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!modal.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+      if (e.key === 'Escape' && this.gameState === 'playing') {
+        this.pauseGame(false);
+        return;
+      }
+      if (this.gameState === 'onboarding' && (e.key === ' ' || e.key === 'Enter')) {
+        this.finishOnboarding();
+        return;
+      }
+      if (this.gameState === 'paused' && (e.key === ' ' || e.key === 'Enter')) {
+        this.resumeGame();
+        return;
+      }
+      if (this.gameState === 'welcome' && e.key === 'Enter') {
+        const focused = document.activeElement?.closest('.game-card')?.querySelector('.btn-play-game');
+        if (focused && !focused.disabled) this.selectGame(focused.dataset.game);
+        return;
+      }
       if (this.gameState === 'levelup' && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Spacebar')) {
         this.proceedToNextLevel();
         return;
+      }
+
+      if (this.gameState === 'playing' && (e.key === ' ' || e.key === 'Spacebar')) {
+        if (this.gameMode === 'strike-lane') {
+          this.pendingSwing = {
+            speed: 1.8,
+            effort: 2,
+            steadiness: 0.85,
+            aimX: this.puppetXTarget,
+          };
+          this.pendingThrow = true;
+          e.preventDefault();
+          return;
+        }
+        if (this.gameMode === 'beat-hopper') {
+          this.pendingJump = true;
+          e.preventDefault();
+          return;
+        }
       }
 
       if (e.key === 'ArrowLeft') {
@@ -168,6 +271,12 @@ class GameEngine {
     
     // Pre-calculate Pat-the-Pets burrows positions
     this.setupPetsBurrows();
+    try {
+      const lastPlayed = localStorage.getItem('motion-last-played');
+      document.querySelector(`.game-card[data-game="${lastPlayed}"]`)?.classList.add('is-last-played');
+    } catch (error) {
+      console.warn('Unable to restore last played game:', error);
+    }
     
     // Start the Animation loop immediately (prevents black canvas while camera loads)
     this.gameLoop();
@@ -180,7 +289,61 @@ class GameEngine {
       this.leftLegTargetOffset = data.leftLeg || { x: 0, y: 0 };
       this.rightLegTargetOffset = data.rightLeg || { x: 0, y: 0 };
       this.hasLegTracking = !!data.hasLegTracking;
-      this.playerIsJumping = data.isJumping;
+      this.playerIsJumping = this.settings.seatedMode ? data.handsUp : data.isJumping;
+      const frame = data.frame;
+      if (this.gameState === 'playing' && this.gameMode === 'strike-lane' &&
+          frame?.swing?.release) {
+        this.pendingSwing = { ...frame.swing, aimX: 1 - frame.swing.aimX };
+        this.pendingThrow = true;
+      }
+      if (frame?.tracked) {
+        const wristSpeed = frame.lm ? Math.max(
+          Math.hypot(frame.lm[15].vx || 0, frame.lm[15].vy || 0),
+          Math.hypot(frame.lm[16].vx || 0, frame.lm[16].vy || 0)
+        ) : 0;
+        const wristMoving = wristSpeed > TUNING.menu.onboardingSkipVelocity;
+        const gestureStarted = data.jumpOnset ||
+          (data.handsUp && !this.lastHandsUp) ||
+          (wristMoving && !this.lastWristMoving);
+        if (this.gameState === 'playing' && this.gameMode === 'beat-hopper' &&
+            (data.jumpOnset || (this.settings.seatedMode && data.handsUp && !this.lastHandsUp))) {
+          this.pendingJump = true;
+        }
+        this.lastTrackedAt = frame.t;
+        this.wasTracking = true;
+        if (this.gameState === 'welcome' && frame.lm) {
+          const points = [15, 16].filter((i) =>
+            (frame.lm[i]?.visibility ?? 0) > TUNING.pose.minLandmarkVisibility)
+            .map((i) => ({ x: (1 - frame.lm[i].x) * window.innerWidth,
+              y: frame.lm[i].y * window.innerHeight }));
+          this.menuController.update(points, frame.t);
+        } else {
+          this.menuController.reset();
+        }
+        if (this.gameState === 'paused' && data.handsUp) {
+          this.handsUpSince ??= frame.t;
+          if (frame.t - this.handsUpSince >= TUNING.menu.pauseHandsUpMs) this.resumeGame();
+        } else {
+          this.handsUpSince = null;
+        }
+        if (this.gameState === 'onboarding' &&
+            frame.t - this.onboardingStartedAt >= TUNING.menu.onboardingSkipGraceMs &&
+            gestureStarted) {
+          this.finishOnboarding();
+        }
+        this.lastHandsUp = data.handsUp;
+        this.lastWristMoving = wristMoving;
+      } else {
+        this.lastHandsUp = false;
+        this.lastWristMoving = false;
+        this.menuController.reset();
+        if (this.gameState === 'playing' && this.wasTracking) {
+          if (this.lastTrackedAt !== null &&
+              performance.now() - this.lastTrackedAt >= TUNING.pose.lostTrackingPauseMs) {
+            this.pauseGame(true);
+          }
+        }
+      }
 
       // Auto next level if hands are raised up high
       if (this.gameState === 'levelup') {
@@ -201,9 +364,11 @@ class GameEngine {
       playButtons.forEach((btn) => {
         btn.removeAttribute('disabled');
         const gameName = btn.getAttribute('data-game');
-        btn.textContent = `Play ${gameName.toUpperCase()} 🎮`;
+        btn.textContent = `Play ${GAME_REGISTRY.find((game) => game.id === gameName)?.title || gameName}`;
       });
     };
+
+    this.tracker.onCalibrationUpdate = (status) => this.updateCalibration(status);
 
     // Auto-unlock fallback after 2.2 seconds so players can use Keyboard & Mouse if camera hangs
     setTimeout(() => {
@@ -216,17 +381,285 @@ class GameEngine {
         playButtons.forEach((btn) => {
           btn.removeAttribute('disabled');
           const gameName = btn.getAttribute('data-game');
-          btn.textContent = `Play ${gameName.toUpperCase()} 🎮`;
+          btn.textContent = `Play ${GAME_REGISTRY.find((game) => game.id === gameName)?.title || gameName}`;
         });
       }
     }, 2200);
 
-    // Initialize pose tracking asynchronously in the background
     try {
       await this.tracker.initialize();
     } catch (e) {
       console.warn("Tracker initialization deferred/blocked:", e);
     }
+  }
+
+  applySettings() {
+        applyAccessibilitySettings(this.settings);
+        const difficulty = this.settings.gameDifficulty[this.gameMode] || this.settings.difficulty;
+        this.speedMultiplier = TUNING.difficulty[difficulty]?.gameSpeedMultiplier ??
+          TUNING.difficulty.easy.gameSpeedMultiplier;
+        if (this.speedSlider) this.speedSlider.value = String(this.speedMultiplier);
+        if (this.speedMultiplierValEl) this.speedMultiplierValEl.textContent = `${this.speedMultiplier.toFixed(1)}x`;
+        this.menuController && (this.menuController.holdMs = this.settings.holdSelectMs);
+        const selectedGame = document.getElementById('setting-game');
+        const gameDifficulty = document.getElementById('setting-game-difficulty');
+        if (selectedGame && gameDifficulty) {
+          gameDifficulty.value = selectedGame.value ? this.settings.gameDifficulty[selectedGame.value] || '' : '';
+        }
+        const controls = {
+          'setting-difficulty': this.settings.difficulty,
+          'setting-hold': this.settings.holdSelectMs / 1000,
+          'setting-contrast': this.settings.highContrast,
+          'setting-reduced-motion': this.settings.reducedMotion,
+          'setting-seated': this.settings.seatedMode,
+        };
+        Object.entries(controls).forEach(([id, value]) => {
+          const control = document.getElementById(id);
+          if (control) {
+            if (control.type === 'checkbox') control.checked = value;
+            else control.value = String(value);
+          }
+        });
+        const holdOutput = document.getElementById('setting-hold-value');
+        if (holdOutput) holdOutput.value = `${(this.settings.holdSelectMs / 1000).toFixed(1)} s`;
+      }
+
+      focusAfterOverlayChange(element) {
+        if (!element?.isConnected) return;
+        const overlay = element.closest('.screen-overlay');
+        if (!overlay || (overlay.classList.contains('active') &&
+            getComputedStyle(element).visibility === 'visible')) {
+          element.focus();
+          return;
+        }
+        let attempts = 0;
+        const focusWhenVisible = () => {
+          if (!element.isConnected || !overlay.classList.contains('active')) return;
+          if (getComputedStyle(element).visibility === 'visible') {
+            element.focus();
+          } else if (attempts++ < 40) {
+            setTimeout(focusWhenVisible, 50);
+          }
+        };
+        setTimeout(focusWhenVisible, 0);
+      }
+
+      bindSettingsControls() {
+        const controls = [
+          'setting-difficulty', 'setting-game', 'setting-game-difficulty',
+          'setting-hold', 'setting-contrast', 'setting-reduced-motion', 'setting-seated',
+        ];
+        controls.forEach((id) => document.getElementById(id).addEventListener('input', () => {
+          if (id === 'setting-game-difficulty') {
+            const gameId = document.getElementById('setting-game').value;
+            if (gameId) {
+              if (document.getElementById(id).value) this.settings.gameDifficulty[gameId] = document.getElementById(id).value;
+              else delete this.settings.gameDifficulty[gameId];
+            }
+          } else if (id === 'setting-game') {
+            this.applySettings();
+            return;
+          } else if (id === 'setting-hold') {
+            this.settings.holdSelectMs = Number(document.getElementById(id).value) * 1000;
+          } else if (document.getElementById(id).type === 'checkbox') {
+            this.settings[{
+              'setting-contrast': 'highContrast',
+              'setting-reduced-motion': 'reducedMotion',
+              'setting-seated': 'seatedMode',
+            }[id]] = document.getElementById(id).checked;
+          } else {
+            this.settings.difficulty = document.getElementById(id).value;
+          }
+          saveSettings(this.settings);
+          this.applySettings();
+        }));
+      }
+
+      openSettings() {
+        this.applySettings();
+        this.screenSettings.className = 'screen-overlay active';
+        this.focusAfterOverlayChange(document.getElementById('setting-difficulty'));
+      }
+
+      closeSettings() {
+        this.screenSettings.className = 'screen-overlay hidden';
+        this.focusAfterOverlayChange(document.getElementById('btn-open-settings'));
+      }
+
+      updateCalibration(status) {
+        const labels = {
+          shoulders: 'calibration-shoulders',
+          hips: 'calibration-hips',
+          wrists: 'calibration-wrists',
+          distance: 'calibration-distance',
+        };
+        Object.entries(labels).forEach(([key, id]) => {
+          document.getElementById(id).dataset.state = status.checks[key] ? 'good' : 'waiting';
+        });
+        document.getElementById('hub-calibration-feedback').textContent =
+          status.lightingWarning ? `${status.message} Lighting or camera visibility is low.` : status.message;
+      }
+
+      async selectGame(gameId) {
+        if (!GAME_REGISTRY.some((game) => game.id === gameId)) return;
+        const selectionToken = ++this.gameSelectionToken;
+        const gameLoadStatus = document.getElementById('game-load-status');
+        const isThreeGame = gameId === 'strike-lane' || gameId === 'beat-hopper';
+        if (isThreeGame && !this.threeGames) {
+          gameLoadStatus.textContent = 'Loading the 3D game…';
+          gameLoadStatus.hidden = false;
+          try {
+            const { ThreeMiniGames } = await import('./src/games/three-games.js');
+            const renderer = new ThreeMiniGames(this.threeCanvas);
+            renderer.onScore = (score) => {
+              this.score = score;
+              this.updateHUD();
+            };
+            renderer.onLifeLost = () => {
+              this.lives--;
+              this.updateHUD();
+              if (this.lives <= 0) this.transitionToState('gameover');
+            };
+            this.threeGames = renderer;
+          } catch (error) {
+            console.error('Unable to load the 3D game:', error);
+            gameLoadStatus.textContent =
+              'This 3D game could not start. Check your connection and WebGL support, then try again.';
+            return;
+          }
+        }
+        if (selectionToken !== this.gameSelectionToken) return;
+        gameLoadStatus.hidden = true;
+        this.gameMode = gameId;
+        if (isThreeGame) this.resetGame();
+        this.canvas.hidden = isThreeGame;
+        this.threeCanvas.hidden = !isThreeGame;
+        const gameplayHint = document.getElementById('gameplay-hint');
+        gameplayHint.hidden = !isThreeGame;
+        gameplayHint.textContent = gameId === 'strike-lane'
+          ? 'Swing one arm to roll, or press Space. Move your hand sideways to aim.'
+          : 'Lean left or right to change lanes; jump or raise both hands to hop. Space also jumps.';
+        this.menuController.reset();
+        try {
+          localStorage.setItem('motion-last-played', gameId);
+        } catch (error) {
+          console.warn('Unable to save last played game:', error);
+        }
+        document.querySelectorAll('.game-card').forEach((card) =>
+          card.classList.toggle('is-last-played', card.dataset.game === gameId));
+        if (hasSeenOnboarding(gameId)) this.startCountdown();
+        else this.showOnboarding(gameId);
+      }
+
+      showOnboarding(gameId) {
+        this.onboardingGame = gameId;
+        this.onboardingStep = 0;
+        this.onboardingStartedAt = performance.now();
+        this.gameState = 'onboarding';
+        this.hideScreens();
+        this.screenOnboarding.className = 'screen-overlay active';
+        this.renderOnboardingStep();
+        this.focusAfterOverlayChange(document.getElementById('btn-onboarding-next'));
+      }
+
+      renderOnboardingStep() {
+        const steps = getOnboardingSteps(this.onboardingGame);
+        const [icon, title, text] = steps[this.onboardingStep];
+        document.getElementById('onboarding-icon').textContent = icon;
+        document.getElementById('onboarding-step-title').textContent = title;
+        document.getElementById('onboarding-step-text').textContent = text;
+        document.getElementById('btn-onboarding-next').textContent =
+          this.onboardingStep === steps.length - 1 ? 'Start' : 'Next';
+        document.getElementById('onboarding-dots').innerHTML = steps.map((_, index) =>
+          `<span class="onboarding-dot" aria-current="${index === this.onboardingStep ? 'step' : 'false'}"></span>`).join('');
+      }
+
+      advanceOnboarding() {
+        const steps = getOnboardingSteps(this.onboardingGame);
+        if (this.onboardingStep < steps.length - 1) {
+          this.onboardingStep++;
+          this.renderOnboardingStep();
+        } else {
+          this.finishOnboarding();
+        }
+      }
+
+      finishOnboarding() {
+        if (this.gameState !== 'onboarding') return;
+        markOnboardingSeen(this.onboardingGame);
+        this.startCountdown();
+      }
+
+      startCountdown() {
+        clearInterval(this.countdownInterval);
+        this.gameState = 'countdown';
+        this.hideScreens();
+        this.screenCountdown.className = 'screen-overlay active';
+        this.focusAfterOverlayChange(document.querySelector('.countdown-title'));
+        const number = document.getElementById('countdown-number');
+        let remaining = TUNING.shell.countdownBeats;
+        number.textContent = String(remaining);
+        this.countdownInterval = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(this.countdownInterval);
+            this.countdownInterval = null;
+            this.transitionToState('playing');
+          } else {
+            number.textContent = String(remaining);
+          }
+        }, TUNING.shell.countdownBeatMs);
+      }
+
+      resetGame() {
+        this.score = 0;
+        this.level = 1;
+        this.lives = 5;
+        this.timeLeft = 60;
+        this.roundNeedsReset = true;
+      }
+
+      pauseGame(trackingLost) {
+        if (this.gameState !== 'playing') return;
+        clearInterval(this.levelTimerInterval);
+        document.getElementById('btn-pause').hidden = true;
+        this.previousGameState = 'playing';
+        this.gameState = 'paused';
+        this.hideScreens();
+        document.getElementById('pause-message').textContent = trackingLost
+          ? 'Step back into view. Your game is paused.'
+          : 'Take a little break. Your game is waiting.';
+        this.screenPause.className = 'screen-overlay active';
+        document.getElementById('btn-resume').focus();
+      }
+
+      resumeGame() {
+        if (this.gameState !== 'paused') return;
+        this.screenPause.className = 'screen-overlay hidden';
+        this.gameState = 'playing';
+        document.getElementById('btn-pause').hidden = false;
+        this.focusAfterOverlayChange(document.getElementById('btn-pause'));
+        this.startLevelTimer();
+      }
+
+      returnToMenu() {
+        clearInterval(this.levelTimerInterval);
+        document.getElementById('btn-pause').hidden = true;
+        this.canvas.hidden = false;
+        this.threeCanvas.hidden = true;
+        document.getElementById('gameplay-hint').hidden = true;
+        document.getElementById('game-load-status').hidden = true;
+        this.gameState = 'welcome';
+        this.hideScreens();
+        this.screenWelcome.className = 'screen-overlay active';
+        this.focusAfterOverlayChange(document.querySelector('.btn-play-game:not([disabled])'));
+      }
+
+      hideScreens() {
+        [this.screenWelcome, this.screenCalibration, this.screenCountdown, this.screenLevelUp,
+          this.screenGameOver, this.screenOnboarding, this.screenPause].forEach((screen) => {
+          if (screen) screen.className = 'screen-overlay hidden';
+        });
   }
 
   setupPetsBurrows() {
@@ -243,6 +676,7 @@ class GameEngine {
   resizeCanvas() {
     this.canvas.width = this.canvas.parentElement.clientWidth;
     this.canvas.height = this.canvas.parentElement.clientHeight;
+    this.threeGames?.resize();
     
     if (this.puppy) {
       this.puppy.canvasWidth = this.canvas.width;
@@ -267,14 +701,23 @@ class GameEngine {
 
   transitionToState(newState) {
     this.gameState = newState;
-    
-    this.screenWelcome.className = 'screen-overlay hidden';
-    this.screenCalibration.className = 'screen-overlay hidden';
-    this.screenLevelUp.className = 'screen-overlay hidden';
-    this.screenGameOver.className = 'screen-overlay hidden';
-    this.screenCountdown.className = 'screen-overlay hidden';
+    this.hideScreens();
 
     if (newState === 'playing') {
+      const difficulty = this.settings.gameDifficulty[this.gameMode] || this.settings.difficulty;
+      this.speedMultiplier = TUNING.difficulty[difficulty]?.gameSpeedMultiplier ??
+        TUNING.difficulty.easy.gameSpeedMultiplier;
+      this.speedSlider.value = String(this.speedMultiplier);
+      this.speedMultiplierValEl.textContent = `${this.speedMultiplier.toFixed(1)}x`;
+      if (this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper') {
+        if (this.roundNeedsReset) {
+          this.threeGames.start(this.gameMode, difficulty, this.speedMultiplier);
+          this.roundNeedsReset = false;
+          this.pendingThrow = false;
+          this.pendingJump = false;
+          this.pendingSwing = null;
+        }
+      }
       // Clear game elements
       this.balloons = [];
       this.fruits = [];
@@ -285,8 +728,10 @@ class GameEngine {
       
       this.updateHUD();
       this.startLevelTimer();
+      document.getElementById('btn-pause').hidden = false;
     } else if (newState === 'levelup') {
       clearInterval(this.levelTimerInterval);
+      document.getElementById('btn-pause').hidden = true;
       sfx.playLevelUp();
       
       document.getElementById('next-level-num').textContent = this.level + 1;
@@ -299,18 +744,39 @@ class GameEngine {
         levelDescText.textContent = "Fantastic slicing! Speeds are increasing, and spikes are spinning!";
       } else if (this.gameMode === 'pets') {
         levelDescText.textContent = "Cute petting job! Rabbits are faster, and hedgehogs are trickier!";
+      } else if (this.gameMode === 'strike-lane') {
+        levelDescText.textContent = "Nice rolling! The lane is ready for another round.";
+      } else if (this.gameMode === 'beat-hopper') {
+        levelDescText.textContent = "Great hopping! The runner is picking up the pace.";
       } else {
         levelDescText.textContent = "Cockpit defended! Asteroid velocities are rising. Pivot the energy shields fast!";
       }
       
       this.screenLevelUp.className = 'screen-overlay active';
-    } else if (newState === 'gameover') {
+      this.focusAfterOverlayChange(document.getElementById('btn-next-level'));
+    } else if (newState === 'gameover' || newState === 'results') {
       clearInterval(this.levelTimerInterval);
+      document.getElementById('btn-pause').hidden = true;
       sfx.playGameOver();
-      
       document.getElementById('final-score').textContent = this.score;
       document.getElementById('final-level').textContent = this.level;
+      let best = 0;
+      try {
+        const key = `motion-best:${this.gameMode}`;
+        best = Number(localStorage.getItem(key) || 0);
+        if (this.score > best) {
+          best = this.score;
+          localStorage.setItem(key, String(best));
+        }
+        localStorage.setItem('motion-last-played', this.gameMode);
+      } catch (error) {
+        console.warn('Unable to save game result:', error);
+      }
+      document.getElementById('best-score').textContent = best;
+      document.getElementById('results-stats').setAttribute('aria-label',
+        `${this.level} levels completed`);
       this.screenGameOver.className = 'screen-overlay active';
+      this.focusAfterOverlayChange(document.getElementById('btn-restart'));
     }
   }
 
@@ -353,7 +819,11 @@ class GameEngine {
     this.heartsValEl.textContent = hearts;
   }
 
-  gameLoop() {
+  gameLoop(timestamp = performance.now()) {
+    const delta = this.lastFrameTime === undefined
+      ? 1 / 60
+      : Math.min(Math.max((timestamp - this.lastFrameTime) / 1000, 0), 0.05);
+    this.lastFrameTime = timestamp;
     this.frameCount++;
     
     this.drawBackground();
@@ -362,52 +832,61 @@ class GameEngine {
       this.updateGameLogic();
     }
 
-    // Render active particles
-    this.particles.forEach((p, idx) => {
-      p.update();
-      p.draw(this.ctx);
-      if (p.alpha <= 0) this.particles.splice(idx, 1);
-    });
-
-    // Game Mode Draw Branches
-    if (this.gameMode === 'puppy') {
-      this.balloons.forEach((b) => b.draw(this.ctx));
-      
-      const pixelTargetX = this.puppetXTarget * this.canvas.width;
-      this.puppy.update(
-        pixelTargetX,
-        this.frameCount,
-        this.leftHandTargetOffset,
-        this.rightHandTargetOffset,
-        this.leftLegTargetOffset,
-        this.rightLegTargetOffset,
-        this.hasLegTracking,
-        this.playerIsJumping
-      );
-      this.puppy.draw(this.ctx);
-      
-    } else if (this.gameMode === 'fruits') {
-      this.fruits.forEach((f) => f.draw(this.ctx));
-      this.fruitPieces.forEach((fp, idx) => {
-        fp.update();
-        fp.draw(this.ctx);
-        if (fp.alpha <= 0) this.fruitPieces.splice(idx, 1);
+    const isThreeGame = this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper';
+    if (isThreeGame) {
+      if (this.threeGames && !this.threeCanvas.hidden && this.gameState === 'playing') {
+        this.threeGames.update(delta, {
+          playing: true,
+          x: this.puppetXTarget,
+          speedMultiplier: this.speedMultiplier,
+          throwRequested: this.pendingThrow,
+          swing: this.pendingSwing,
+          jumpRequested: this.pendingJump,
+        });
+      }
+      this.pendingThrow = false;
+      this.pendingJump = false;
+      this.pendingSwing = null;
+    } else {
+      this.particles.forEach((p, idx) => {
+        p.update();
+        p.draw(this.ctx);
+        if (p.alpha <= 0) this.particles.splice(idx, 1);
       });
-      
-      // Draw Laser blades on Hand Positions
-      this.drawLaserBlades();
 
-    } else if (this.gameMode === 'pets') {
-      this.drawPetsBurrows();
-      this.pets.forEach((pet) => pet.draw(this.ctx));
-      this.drawToyHammers();
-
-    } else if (this.gameMode === 'cosmic') {
-      this.drawCosmicCockpit();
-      this.meteors.forEach((m) => m.draw(this.ctx));
+      if (this.gameMode === 'puppy') {
+        this.balloons.forEach((b) => b.draw(this.ctx));
+        const pixelTargetX = this.puppetXTarget * this.canvas.width;
+        this.puppy.update(
+          pixelTargetX,
+          this.frameCount,
+          this.leftHandTargetOffset,
+          this.rightHandTargetOffset,
+          this.leftLegTargetOffset,
+          this.rightLegTargetOffset,
+          this.hasLegTracking,
+          this.playerIsJumping
+        );
+        this.puppy.draw(this.ctx);
+      } else if (this.gameMode === 'fruits') {
+        this.fruits.forEach((f) => f.draw(this.ctx));
+        this.fruitPieces.forEach((fp, idx) => {
+          fp.update();
+          fp.draw(this.ctx);
+          if (fp.alpha <= 0) this.fruitPieces.splice(idx, 1);
+        });
+        this.drawLaserBlades();
+      } else if (this.gameMode === 'pets') {
+        this.drawPetsBurrows();
+        this.pets.forEach((pet) => pet.draw(this.ctx));
+        this.drawToyHammers();
+      } else if (this.gameMode === 'cosmic') {
+        this.drawCosmicCockpit();
+        this.meteors.forEach((m) => m.draw(this.ctx));
+      }
     }
 
-    requestAnimationFrame(() => this.gameLoop());
+    requestAnimationFrame((nextTimestamp) => this.gameLoop(nextTimestamp));
   }
 
   drawBackground() {
@@ -482,6 +961,7 @@ class GameEngine {
   }
 
   updateGameLogic() {
+    if (this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper') return;
     const w = this.canvas.width;
     const h = this.canvas.height;
 

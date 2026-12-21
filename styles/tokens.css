@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --color-page: #100c24;
+  --color-panel: #201b4b;
+  --color-surface: #29235a;
+  --color-text: #fff;
+  --color-muted: #e2e8f0;
+  --color-focus: #fbbf24;
+  --color-action: #ec4899;
+  --color-accent: #38bdf8;
+  --radius-card: 1.5rem;
+  --shadow-card: 0 1rem 2.5rem rgb(0 0 0 / 35%);
+  --motion-fast: 160ms;
+}
+
+:root[data-contrast="high"] {
+  --color-page: #000;
+  --color-panel: #000;
+  --color-surface: #161616;
+  --color-text: #fff;
+  --color-muted: #fff;
+  --color-focus: #ff0;
+  --color-action: #ff4dff;
+  --color-accent: #00e5ff;
+}

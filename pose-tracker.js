@@ -1,7 +1,11 @@
-/**
- * pose-tracker.js
- * Wrapper around MediaPipe Pose for tracking the player's horizontal position.
- */
+import { OneEuroFilter } from './src/input/filters.js';
+import { TUNING } from './src/config/tuning.js';
+import { createJumpDetector, createSwingDetector, bothHandsUp } from './src/input/detectors.js';
+import { loadReplay, replayUrl, isReplayMode, saveFrameRecorder } from './src/input/recorder.js';
+import { assessCalibration } from './src/shell/calibration.js';
+import { deriveLegOffsets } from './src/input/landmarks.js';
+
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
 export class PoseTracker {
   constructor() {
@@ -9,327 +13,292 @@ export class PoseTracker {
     this.overlayCanvas = document.getElementById('camera-overlay');
     this.overlayCtx = this.overlayCanvas.getContext('2d');
     this.statusElement = document.getElementById('camera-status');
-    
     this.pose = null;
-    this.camera = null;
-    
-    // Smooth tracked X position using linear interpolation (lerp)
-    this.rawTrackedX = 0.5; // range [0, 1]
-    this.smoothedTrackedX = 0.5;
-    this.lerpFactor = 0.45; // How fast the puppet responds (0.1 = smooth, 1.0 = instant)
-    
     this.isTrackingActive = false;
     this.onTrackingCallback = null;
     this.onCalibrationSuccess = null;
+    this.onCalibrationUpdate = null;
     this.calibrationPassed = false;
-    this.frameCounter = 0;
-
-    // Head height baseline for jump detection
-    this.yBaseline = null;
-    this.isJumping = false;
-
-    // Smoothed limb tracking relative offsets
-    this.smoothedLeftHand = { x: 0, y: 0 };
-    this.smoothedRightHand = { x: 0, y: 0 };
+    this.calibrationValidSince = null;
+    this.lastVideoTime = -1;
+    this.filters = new Map();
+    this.jumpDetector = createJumpDetector();
+    this.swingDetectors = { L: createSwingDetector(), R: createSwingDetector() };
+    this.standingLegDrop = null;
     this.smoothedLeftLeg = { x: 0, y: 0 };
     this.smoothedRightLeg = { x: 0, y: 0 };
-    this.standingLegDrop = null;
+    this.recorder = saveFrameRecorder();
+    this.replayFrames = null;
+    this.replayIndex = 0;
+  }
+
+  getFilter(name) {
+    if (!this.filters.has(name)) {
+      this.filters.set(name, new OneEuroFilter(TUNING.euro));
+    }
+    return this.filters.get(name);
   }
 
   async initialize() {
     this.updateStatus('Initializing MediaPipe Pose...', 'connecting');
-
+    if (isReplayMode()) {
+      this.replayFrames = await loadReplay(replayUrl());
+      this.updateStatus('Replay fixture ready', 'ready');
+      this.startReplay();
+      return;
+    }
     try {
-      // 1. Create MediaPipe Pose Instance
-      // Locate WASM binaries from jsdelivr CDN
-      this.pose = new Pose({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
-      });
-
-      this.pose.setOptions({
-        modelComplexity: 1,
-        smoothLandmarks: true,
-        minDetectionConfidence: 0.5,
-        minTrackingConfidence: 0.5
-      });
-
-      this.pose.onResults((results) => this.handlePoseResults(results));
-
-      // 2. Start Web Camera
-      this.updateStatus('Starting Camera Feed...', 'connecting');
-      
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, facingMode: 'user' },
-        audio: false
-      });
-      
-      this.videoElement.srcObject = stream;
-      
-      // Wait for video metadata to load so dimensions are correct
-      await new Promise((resolve) => {
-        this.videoElement.onloadedmetadata = () => {
-          this.overlayCanvas.width = this.videoElement.videoWidth;
-          this.overlayCanvas.height = this.videoElement.videoHeight;
-          resolve();
-        };
-      });
-
-      // 3. Initialize MediaPipe Camera helper
-      this.camera = new Camera(this.videoElement, {
-        onFrame: async () => {
-          if (this.pose) {
-            await this.pose.send({ image: this.videoElement });
-          }
-        },
-        width: 640,
-        height: 480
-      });
-      
-      await this.camera.start();
+      const { PoseLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm'
+      );
+      try {
+        this.pose = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+        });
+      } catch (gpuError) {
+        console.warn('GPU pose delegate unavailable; retrying CPU:', gpuError);
+        this.pose = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+        });
+      }
+      await this.startCamera();
       this.updateStatus('Camera Connected!', 'ready');
-      
+      this.renderLoop();
     } catch (error) {
-      console.error('PoseTracker Initialization failed:', error);
+      console.error('PoseTracker initialization failed:', error);
       this.updateStatus('Camera Error! Check Permissions.', 'error');
     }
   }
 
-  updateStatus(message, stateClass) {
-    this.statusElement.textContent = message;
-    this.statusElement.className = '';
-    this.statusElement.classList.add(`status-${stateClass}`);
+  async startCamera() {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false,
+    });
+    this.videoElement.srcObject = stream;
+    await this.videoElement.play();
+    this.overlayCanvas.width = this.videoElement.videoWidth;
+    this.overlayCanvas.height = this.videoElement.videoHeight;
   }
 
-  handlePoseResults(results) {
-    // Clear overlay canvas
-    this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+  renderLoop() {
+    if (this.videoElement.readyState >= 2 &&
+        this.videoElement.currentTime !== this.lastVideoTime) {
+      this.lastVideoTime = this.videoElement.currentTime;
+      const result = this.pose.detectForVideo(this.videoElement, performance.now());
+      this.handlePoseResults(result);
+    }
+    this.loopFrame = requestAnimationFrame(() => this.renderLoop());
+  }
 
-    if (!results.poseLandmarks) {
+  startReplay() {
+    const frames = Array.isArray(this.replayFrames) ? this.replayFrames :
+      (this.replayFrames.frames || []);
+    const replay = () => {
+      if (this.replayIndex >= frames.length) {
+        this.replayIndex = 0;
+      }
+      const frame = frames[this.replayIndex++] || { t: performance.now(), tracked: false };
+      this.emitFrame(frame);
+      this.loopFrame = requestAnimationFrame(replay);
+    };
+    replay();
+  }
+
+  handlePoseResults(result) {
+    const landmarks = result.landmarks?.[0];
+    const world = result.worldLandmarks?.[0];
+    if (!landmarks) {
       this.isTrackingActive = false;
+      this.onCalibrationUpdate?.(assessCalibration(null));
+      this.emitFrame({ t: performance.now(), tracked: false, quality: 0 });
       return;
     }
-
     this.isTrackingActive = true;
-    this.frameCounter++;
-
-    // Draw skeletal landmarks for beautiful kid visual feedback
-    this.drawSkeleton(results.poseLandmarks);
-
-    // Track the mid-point of the shoulders (index 11 = left shoulder, 12 = right shoulder)
-    const leftShoulder = results.poseLandmarks[11];
-    const rightShoulder = results.poseLandmarks[12];
-    const nose = results.poseLandmarks[0];
-
-    if (leftShoulder && rightShoulder) {
-      // Midpoint between shoulders
-      const shoulderMidX = (leftShoulder.x + rightShoulder.x) / 2;
-      this.rawTrackedX = shoulderMidX;
-    } else if (nose) {
-      // Fallback to nose tracking
-      this.rawTrackedX = nose.x;
+    const now = performance.now();
+    const lm = this.filterLandmarks(landmarks, now);
+    const leftShoulder = lm[11];
+    const rightShoulder = lm[12];
+    const leftHip = lm[23];
+    const rightHip = lm[24];
+    const leftWrist = lm[15];
+    const rightWrist = lm[16];
+    const shoulderWidth = Math.hypot(rightShoulder.x - leftShoulder.x,
+      rightShoulder.y - leftShoulder.y);
+    const torso = Math.max(0.01, (Math.hypot(leftShoulder.x - leftHip.x,
+      leftShoulder.y - leftHip.y) + Math.hypot(rightShoulder.x - rightHip.x,
+      rightShoulder.y - rightHip.y)) / 2);
+    const hipY = (leftHip.y + rightHip.y) / 2;
+    const hipVy = this.getFilter('hipVy').step(
+      (lm[23].vy + lm[24].vy) / 2, now / 1000);
+    const jump = this.jumpDetector.step({ t: now, hipY, torso, vy: hipVy });
+    const shoulderX = (leftShoulder.x + rightShoulder.x) / 2;
+    const hands = {
+      L: this.handState(leftWrist, leftShoulder, shoulderWidth, 'L'),
+      R: this.handState(rightWrist, rightShoulder, shoulderWidth, 'R'),
+    };
+    const swing = this.swingState(landmarks, lm, now);
+    const legs = deriveLegOffsets(lm, shoulderWidth, this.standingLegDrop);
+    this.standingLegDrop = legs.standingLegDrop;
+    const legSmoothing = TUNING.pose.legSmoothing;
+    this.smoothedLeftLeg.x += (legs.left.x - this.smoothedLeftLeg.x) * legSmoothing;
+    this.smoothedLeftLeg.y += (legs.left.y - this.smoothedLeftLeg.y) * legSmoothing;
+    this.smoothedRightLeg.x += (legs.right.x - this.smoothedRightLeg.x) * legSmoothing;
+    this.smoothedRightLeg.y += (legs.right.y - this.smoothedRightLeg.y) * legSmoothing;
+    const visibility = landmarks.reduce((sum, point) => sum + (point.visibility ?? 0), 0) /
+      landmarks.length;
+    const quality = Math.max(0, Math.min(1, visibility));
+    const calibration = assessCalibration(landmarks);
+    this.onCalibrationUpdate?.(calibration);
+    if (calibration.ready) {
+      this.calibrationValidSince ??= now;
+    } else {
+      this.calibrationValidSince = null;
     }
+    const calibrationStable = this.calibrationValidSince !== null &&
+      now - this.calibrationValidSince >= TUNING.pose.calibrationStableMs;
+    const frame = {
+      t: now,
+      tracked: true,
+      quality,
+      body: { x: shoulderX, scale: shoulderWidth },
+      lm,
+      world,
+      hands,
+      jump,
+      legs: {
+        L: { ...this.smoothedLeftLeg },
+        R: { ...this.smoothedRightLeg },
+        tracked: legs.hasLegTracking,
+      },
+      swing,
+      hover: { target: null, progress: 0 },
+      calibration,
+      calibrationStable,
+    };
+    this.recorder.push(frame);
+    this.emitFrame(frame);
+  }
 
-    // Clip to range [0.0, 1.0]
-    this.rawTrackedX = Math.max(0, Math.min(1, this.rawTrackedX));
+  filterLandmarks(landmarks, now) {
+    const t = now / 1000;
+    const previousTime = this.filteredTime ?? t;
+    const dt = Math.max(t - previousTime, 1e-3);
+    const filtered = landmarks.map((point, index) => {
+      const x = this.getFilter(`lm${index}x`).step(point.x, t);
+      const y = this.getFilter(`lm${index}y`).step(point.y, t);
+      const previous = this.filteredPositions?.[index] || { x, y };
+      const dx = (x - previous.x) / dt;
+      const dy = (y - previous.y) / dt;
+      return { ...point, x, y, vx: dx, vy: dy };
+    });
+    this.filteredPositions = filtered.map(({ x, y }) => ({ x, y }));
+    this.filteredTime = t;
+    return filtered;
+  }
 
-    // Smooth position
-    this.smoothedTrackedX += (this.rawTrackedX - this.smoothedTrackedX) * this.lerpFactor;
+  handState(wrist, shoulder, scale, side) {
+    const x = scale > 0 ? (wrist.x - shoulder.x) / scale : 0;
+    const y = scale > 0 ? (wrist.y - shoulder.y) / scale : 0;
+    return {
+      x: this.getFilter(`hand${side}x`).step(x, performance.now() / 1000),
+      y: this.getFilter(`hand${side}y`).step(y, performance.now() / 1000),
+      vx: wrist.vx,
+      vy: wrist.vy,
+    };
+  }
 
-    // Detect jump: measure if head goes significantly above the baseline (lower Y means higher in coordinate space)
-    if (nose) {
-      const currentY = nose.y;
-      if (this.yBaseline === null) {
-        this.yBaseline = currentY;
-      } else {
-        const heightDiff = this.yBaseline - currentY;
-        
-        // Only adjust the standing baseline height when player is standing relatively still/grounded
-        if (heightDiff < 0.038 && heightDiff > -0.038) {
-          this.yBaseline += (currentY - this.yBaseline) * 0.02;
-        }
-        
-        // Lowered threshold from 0.075 to 0.038 to make jumping much more sensitive and easy to trigger for kids
-        const jumpThreshold = 0.038;
-        this.isJumping = heightDiff > jumpThreshold;
-      }
-    }
+  swingState(rawLandmarks, filteredLandmarks, now) {
+    const stepHand = (side, index) => {
+      const raw = rawLandmarks[index];
+      const wrist = filteredLandmarks[index];
+      const tracked = !!raw && !!wrist &&
+        (raw.visibility ?? 1) >= TUNING.pose.minLandmarkVisibility;
+      const vx = Number.isFinite(wrist?.vx) ? wrist.vx : 0;
+      const vy = Number.isFinite(wrist?.vy) ? wrist.vy : 0;
+      const speed = tracked ? Math.hypot(vx, vy) : 0;
+      return this.swingDetectors[side].step({
+        t: now,
+        speed,
+        energy: speed * speed,
+        wristRaw: tracked ? raw : null,
+        wristFiltered: tracked ? wrist : null,
+        wristX: wrist?.x ?? 0,
+        tracked,
+      });
+    };
+    const rank = { READY: 0, RECOVERY: 1, WINDUP: 2, FOLLOW_THROUGH: 3, SWING: 4 };
+    const candidates = [
+      { hand: 'L', ...stepHand('L', 15) },
+      { hand: 'R', ...stepHand('R', 16) },
+    ];
+    const active = candidates.find((candidate) => candidate.release) ||
+      candidates.reduce((best, candidate) => {
+        const candidateRank = rank[candidate.phase] ?? 0;
+        const bestRank = rank[best.phase] ?? 0;
+        return candidateRank > bestRank ||
+          (candidateRank === bestRank && candidate.speed > best.speed) ? candidate : best;
+      });
+    return active;
+  }
 
-    // Reference scale for camera distance invariance
-    let bodyScale = 0.25;
-    if (leftShoulder && rightShoulder) {
-      const shoulderSpan = Math.hypot(rightShoulder.x - leftShoulder.x, rightShoulder.y - leftShoulder.y);
-      if (shoulderSpan > 0.04) {
-        bodyScale = shoulderSpan * 1.5;
-      }
-    }
-
-    // 1. Hands Tracking (relative to shoulders)
-    const leftWrist = results.poseLandmarks[15];
-    const rightWrist = results.poseLandmarks[16];
-
-    let targetLeftHandX = 0;
-    let targetLeftHandY = 0;
-    if (leftShoulder && leftWrist && (leftWrist.visibility === undefined || leftWrist.visibility > 0.3)) {
-      targetLeftHandX = ((leftWrist.x - leftShoulder.x) / bodyScale) * 0.55;
-      targetLeftHandY = ((leftWrist.y - leftShoulder.y) / bodyScale) * 0.55;
-    }
-    this.smoothedLeftHand.x += (targetLeftHandX - this.smoothedLeftHand.x) * 0.5;
-    this.smoothedLeftHand.y += (targetLeftHandY - this.smoothedLeftHand.y) * 0.5;
-
-    let targetRightHandX = 0;
-    let targetRightHandY = 0;
-    if (rightShoulder && rightWrist && (rightWrist.visibility === undefined || rightWrist.visibility > 0.3)) {
-      targetRightHandX = ((rightWrist.x - rightShoulder.x) / bodyScale) * 0.55;
-      targetRightHandY = ((rightWrist.y - rightShoulder.y) / bodyScale) * 0.55;
-    }
-    this.smoothedRightHand.x += (targetRightHandX - this.smoothedRightHand.x) * 0.5;
-    this.smoothedRightHand.y += (targetRightHandY - this.smoothedRightHand.y) * 0.5;
-
-    // 2. Legs Tracking (relative to hips & standing baseline)
-    const leftHip = results.poseLandmarks[23];
-    const rightHip = results.poseLandmarks[24];
-    const leftKnee = results.poseLandmarks[25];
-    const rightKnee = results.poseLandmarks[26];
-    const leftAnkle = results.poseLandmarks[27];
-    const rightAnkle = results.poseLandmarks[28];
-
-    let hasLegTracking = false;
-    let targetLeftLegX = 0;
-    let targetLeftLegY = 0;
-    let targetRightLegX = 0;
-    let targetRightLegY = 0;
-
-    const leftFootPoint = (leftAnkle && (leftAnkle.visibility === undefined || leftAnkle.visibility > 0.3)) ? leftAnkle :
-                          (leftKnee && (leftKnee.visibility === undefined || leftKnee.visibility > 0.35)) ? leftKnee : null;
-    const rightFootPoint = (rightAnkle && (rightAnkle.visibility === undefined || rightAnkle.visibility > 0.3)) ? rightAnkle :
-                           (rightKnee && (rightKnee.visibility === undefined || rightKnee.visibility > 0.35)) ? rightKnee : null;
-
-    if (leftHip && rightHip && (leftFootPoint || rightFootPoint)) {
-      hasLegTracking = true;
-
-      const isUsingLeftAnkle = leftFootPoint === leftAnkle;
-      const isUsingRightAnkle = rightFootPoint === rightAnkle;
-
-      const curLeftDrop = leftFootPoint ? (leftFootPoint.y - leftHip.y) : 0;
-      const curRightDrop = rightFootPoint ? (rightFootPoint.y - rightHip.y) : 0;
-      const maxDrop = Math.max(curLeftDrop, curRightDrop);
-
-      if (maxDrop > 0.1) {
-        if (this.standingLegDrop === null) {
-          this.standingLegDrop = maxDrop;
-        } else if (maxDrop > this.standingLegDrop * 0.88) {
-          this.standingLegDrop += (maxDrop - this.standingLegDrop) * 0.04;
-        }
-      }
-
-      const baseline = this.standingLegDrop || (bodyScale * 1.6);
-      const kneeBaseline = baseline * 0.52;
-
-      if (leftFootPoint) {
-        const base = isUsingLeftAnkle ? baseline : kneeBaseline;
-        const mult = isUsingLeftAnkle ? 1.0 : 1.7;
-        targetLeftLegX = ((leftFootPoint.x - leftHip.x) / bodyScale) * 0.55 * mult;
-        targetLeftLegY = (((leftFootPoint.y - leftHip.y) - base) / bodyScale) * 0.8 * mult;
-        targetLeftLegY = Math.max(-1.5, Math.min(0.2, targetLeftLegY));
-      }
-
-      if (rightFootPoint) {
-        const base = isUsingRightAnkle ? baseline : kneeBaseline;
-        const mult = isUsingRightAnkle ? 1.0 : 1.7;
-        targetRightLegX = ((rightFootPoint.x - rightHip.x) / bodyScale) * 0.55 * mult;
-        targetRightLegY = (((rightFootPoint.y - rightHip.y) - base) / bodyScale) * 0.8 * mult;
-        targetRightLegY = Math.max(-1.5, Math.min(0.2, targetRightLegY));
-      }
-    }
-
-    this.smoothedLeftLeg.x += (targetLeftLegX - this.smoothedLeftLeg.x) * 0.45;
-    this.smoothedLeftLeg.y += (targetLeftLegY - this.smoothedLeftLeg.y) * 0.45;
-    this.smoothedRightLeg.x += (targetRightLegX - this.smoothedRightLeg.x) * 0.45;
-    this.smoothedRightLeg.y += (targetRightLegY - this.smoothedRightLeg.y) * 0.45;
-
-    // Trigger update callback for the main game engine
+  emitFrame(frame) {
+    this.drawSkeleton(frame.lm);
     if (this.onTrackingCallback) {
       this.onTrackingCallback({
-        x: this.smoothedTrackedX,
-        leftHand: this.smoothedLeftHand,
-        rightHand: this.smoothedRightHand,
-        leftLeg: this.smoothedLeftLeg,
-        rightLeg: this.smoothedRightLeg,
-        hasLegTracking: hasLegTracking,
-        isJumping: this.isJumping
+        x: frame.body?.x ?? 0.5,
+        leftHand: frame.hands?.L ?? { x: 0, y: 0 },
+        rightHand: frame.hands?.R ?? { x: 0, y: 0 },
+        leftLeg: frame.tracked ? frame.legs?.L ?? { x: 0, y: 0 } : { x: 0, y: 0 },
+        rightLeg: frame.tracked ? frame.legs?.R ?? { x: 0, y: 0 } : { x: 0, y: 0 },
+        hasLegTracking: !!frame.tracked && !!frame.legs?.tracked,
+        isJumping: frame.jump?.airborne || false,
+        jumpOnset: frame.jump?.onset || false,
+        handsUp: frame.hands ? bothHandsUp(frame.hands) : false,
+        frame,
       });
     }
-
-    // Trigger one-time calibration success when camera starts sending valid frames
-    if (!this.calibrationPassed && this.frameCounter > 15) {
+    if (!this.calibrationPassed && frame.tracked && frame.calibrationStable) {
       this.calibrationPassed = true;
-      this.updateStatus('Active Player Tracked 🐶', 'ready');
-      if (this.onCalibrationSuccess) {
-        this.onCalibrationSuccess();
-      }
+      this.updateStatus('Active Player Tracked', 'ready');
+      if (this.onCalibrationSuccess) this.onCalibrationSuccess();
     }
   }
 
   drawSkeleton(landmarks) {
+    if (!landmarks) return;
     const ctx = this.overlayCtx;
     const width = this.overlayCanvas.width;
     const height = this.overlayCanvas.height;
-
-    // Custom stylings for cute skeleton overlay
-    ctx.lineWidth = 4;
+    ctx.clearRect(0, 0, width, height);
     ctx.strokeStyle = '#38bdf8';
     ctx.fillStyle = '#f472b6';
-
-    // 1. Draw connections (shoulders, torso, arms, legs)
-    const connections = [
-      [11, 12], // Left shoulder to Right shoulder
-      [11, 23], // Left shoulder to Left hip
-      [12, 24], // Right shoulder to Right hip
-      [23, 24], // Left hip to Right hip
-      [11, 13], [13, 15], // Left arm (Shoulder-Elbow-Wrist)
-      [12, 14], [14, 16], // Right arm (Shoulder-Elbow-Wrist)
-      [23, 25], [25, 27], // Left leg (Hip-Knee-Ankle)
-      [24, 26], [26, 28]  // Right leg (Hip-Knee-Ankle)
-    ];
-
-    ctx.beginPath();
-    connections.forEach(([i, j]) => {
-      const p1 = landmarks[i];
-      const p2 = landmarks[j];
-      if (p1 && p2 && (p1.visibility === undefined || p1.visibility > 0.35) && (p2.visibility === undefined || p2.visibility > 0.35)) {
-        ctx.moveTo(p1.x * width, p1.y * height);
-        ctx.lineTo(p2.x * width, p2.y * height);
-      }
-    });
-    ctx.stroke();
-
-    // 2. Draw key points (shoulders, elbows, wrists, hips, knees, ankles, nose)
-    const trackedJoints = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
-    trackedJoints.forEach((index) => {
-      const landmark = landmarks[index];
-      if (landmark && (landmark.visibility === undefined || landmark.visibility > 0.35)) {
+    ctx.lineWidth = 4;
+    [[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]]
+      .forEach(([i, j]) => {
+        const a = landmarks[i];
+        const b = landmarks[j];
+        if (!a || !b) return;
         ctx.beginPath();
-        // Nose glows red/pink like a puppy nose!
-        if (index === 0) {
-          ctx.arc(landmark.x * width, landmark.y * height, 10, 0, 2 * Math.PI);
-          ctx.fillStyle = '#ff4b82';
-        } else if (index === 27 || index === 28) {
-          // Feet glow amber/gold like puppy paws!
-          ctx.arc(landmark.x * width, landmark.y * height, 8, 0, 2 * Math.PI);
-          ctx.fillStyle = '#f59e0b';
-        } else if (index === 15 || index === 16) {
-          // Hands glow pink/rose like puppy paws!
-          ctx.arc(landmark.x * width, landmark.y * height, 8, 0, 2 * Math.PI);
-          ctx.fillStyle = '#f43f5e';
-        } else {
-          ctx.arc(landmark.x * width, landmark.y * height, 6, 0, 2 * Math.PI);
-          ctx.fillStyle = '#38bdf8';
-        }
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        ctx.moveTo(a.x * width, a.y * height);
+        ctx.lineTo(b.x * width, b.y * height);
         ctx.stroke();
-      }
-    });
+      });
+  }
+
+  updateStatus(message, stateClass) {
+    this.statusElement.textContent = message;
+    this.statusElement.className = `status-${stateClass}`;
+  }
+
+  destroy() {
+    if (this.loopFrame) cancelAnimationFrame(this.loopFrame);
+    this.pose?.close();
+    this.videoElement.srcObject?.getTracks().forEach((track) => track.stop());
   }
 }

@@ -14,6 +14,14 @@ Live-stream your movements to control puppets, slice flying fruits, pat popping 
 2. **🍉 Fruit Slasher**: Wave your arms like laser swords (wrist tracking) to slice flying melons and bananas into physically dividing slices while dodging spikey fuses bombs.
 3. **🐹 Pat-the-Pets**: Reach high and low to pat cartoon bunnies, hamsters, and birds popping out of grass burrows, avoiding prickly hedgehogs.
 4. **🚀 Cosmic Defender**: Stand back and lean left/right to revolve a glowing orbital neon space shield around your spaceship cockpit reactor, deflecting falling meteors away.
+5. **🎳 Strike Lane**: Aim with your body position and roll with a tracked arm swing. A Space-key fallback is available.
+6. **🎵 Beat Hopper**: Lean between lanes and jump over oncoming obstacles. Seated mode supports a two-hand raise; Space is also available.
+
+The first four games use the original 2D canvas renderer. Strike Lane and Beat Hopper
+are 3D WebGL games loaded on demand with Three.js. They use project-authored geometry
+and procedural gameplay visuals; this does not add or claim a licensed mocap animation
+dataset. See [MOTION_DATA_MANIFEST.md](./MOTION_DATA_MANIFEST.md) for motion-source and
+licensing status.
 
 ---
 
@@ -56,8 +64,8 @@ sequenceDiagram
     participant Router as Playground Router (app.js)
     participant Audio as Web Audio Synth
 
-    Player->>Router: Selects Game from Carousel Card
-    Router->>Router: Enters active Playing state immediately (No Delay)
+    Player->>Router: Selects Game from a Play button
+    Router->>Router: Shows onboarding and countdown before play
     Player->>WebCamera: Standing, waving arms, leaning & jumping
     WebCamera->>MediaPipe: Video frames
     MediaPipe->>Router: Coordinates (Shoulders, Wrists, Nose)
@@ -69,14 +77,18 @@ sequenceDiagram
         Router->>Router: Updates Burrows & targets pats colliders
     else Mode: Cosmic Defender
         Router->>Router: Rotates orbital shield & meteor deflections
+    else Mode: Strike Lane
+        Router->>Router: Tracks arm swing and scores a bowling roll in Three.js
+    else Mode: Beat Hopper
+        Router->>Router: Maps lean and jump gestures to a 3D runner
     end
     Router->>Audio: Plays dynamic synthesized sound effects (bounce, slash, pop, bomb blast)
 ```
 
 ### Architectural Breakdown:
-1. **Camera Sensor Core (`pose-tracker.js`)**: Manages webcam frames and feeds them to the MediaPipe Pose model. It computes normalized horizontal and vertical coordinates of the shoulders and wrists, alongside a highly robust relative nose-height threshold to determine jumping.
-2. **Gateway Game Router (`app.js`)**: The heartbeat coordinator of the playground. It receives coordinates from the pose tracker and routes them into the active game mode's unique rendering layers at a fluid 60 FPS.
-3. **HTML5 Interactive Canvas (`game-canvas`)**: High-performance canvas handling custom vector drawings (e.g. animated walk-cycles for the puppy dog, twin glowing laser swords, rotating cockpit dials) and complex physical formulas (e.g. asteroid deflections, split-fruit trajectory gravity).
+1. **Camera Sensor Core (`pose-tracker.js`)**: Uses MediaPipe Tasks Vision and filtered body landmarks for position, jump, leg, and hand-swing events. It does not track articulated finger joints.
+2. **Gateway Game Router (`app.js`)**: Coordinates onboarding, pause/results, and gameplay. It routes tracking events to the active game renderer.
+3. **Game Rendering**: The four original games use the `game-canvas` 2D renderer. Strike Lane and Beat Hopper dynamically load Three.js into a separate WebGL canvas so the existing games do not depend on the 3D runtime.
 4. **Web Audio FX Synthesizer (`SoundSynth`)**: Encompasses real-time procedural synthesizers wrapped in robust error bounds. It generates playful SFX dynamically on-the-fly, completely bypassing static file dependencies.
 
 ---
@@ -85,7 +97,8 @@ sequenceDiagram
 
 If you are playing on a device without a camera, or camera access is blocked:
 - **Movement (Left/Right)**: Use the `ArrowLeft` and `ArrowRight` keys.
-- **Leap Jumps**: Use the `Spacebar`.
+- **Leap Jumps / Beat Hopper**: Use the `Spacebar`.
+- **Strike Lane**: Use `Space` to roll; the camera-controlled swing is optional.
 - **Puppet Arm Swats**: Move your mouse cursor across the screen to direct the puppy's paws and slash fruit paths dynamically!
 
 ---
@@ -94,4 +107,4 @@ If you are playing on a device without a camera, or camera access is blocked:
 
 *   **Zero-Lag Skeletal Tracking**: Directly fetches light-weight MediaPipe Pose models asynchronously in the background.
 *   **Web Audio SFX Synthesizers**: Procedurally synthesizes sound effects (pop, bounce, slash, explosion, ticker click) using the browser's native Web Audio API, avoiding broken static audio file paths.
-*   **Unified Game Router State**: Single cohesive gateway routing engine driving all four games at a fluid 60 FPS on standard canvasses.
+*   **Unified Game Router State**: One gateway coordinates all six games, with a dedicated WebGL renderer for the two 3D games.

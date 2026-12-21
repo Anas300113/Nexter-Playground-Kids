@@ -17,11 +17,11 @@ Live-stream your movements to control puppets, slice flying fruits, pat popping 
 5. **🎳 Strike Lane**: Aim with your body position and roll with a tracked arm swing. A Space-key fallback is available.
 6. **🎵 Beat Hopper**: Lean between lanes and jump over oncoming obstacles. Seated mode supports a two-hand raise; Space is also available.
 
-The first four games use the original 2D canvas renderer. Strike Lane and Beat Hopper
-are 3D WebGL games loaded on demand with Three.js. They use project-authored geometry
-and procedural gameplay visuals; this does not add or claim a licensed mocap animation
-dataset. See [MOTION_DATA_MANIFEST.md](./MOTION_DATA_MANIFEST.md) for motion-source and
-licensing status.
+All six games now use a shared, on-demand Three.js WebGL renderer with procedural
+gameplay geometry. A separate project-authored procedural BVH pack covers the
+manifested actions with finger channels; it is not mocap and is not yet played
+by in-game humanoid characters. No third-party motion files are included. See
+[MOTION_DATA_MANIFEST.md](./MOTION_DATA_MANIFEST.md) for coverage and licensing.
 
 ---
 
@@ -68,15 +68,15 @@ sequenceDiagram
     Router->>Router: Shows onboarding and countdown before play
     Player->>WebCamera: Standing, waving arms, leaning & jumping
     WebCamera->>MediaPipe: Video frames
-    MediaPipe->>Router: Coordinates (Shoulders, Wrists, Nose)
+    MediaPipe->>Router: Filtered body, wrist, and leg motion events
     alt Mode: Puppy Bounce
-        Router->>Router: Updates Puppy, walking feet & Balloon Collisions
+        Router->>Router: Guides 3D puppy and bounce balloons
     else Mode: Fruit Slasher
-        Router->>Router: Triggers Slicing Blades & Spliced Fruits physics
+        Router->>Router: Tracks 3D fruit swipes and bomb hits
     else Mode: Pat-the-Pets
-        Router->>Router: Updates Burrows & targets pats colliders
+        Router->>Router: Animates 3D pets and hand-reach interactions
     else Mode: Cosmic Defender
-        Router->>Router: Rotates orbital shield & meteor deflections
+        Router->>Router: Steers 3D shield and deflects meteors
     else Mode: Strike Lane
         Router->>Router: Tracks arm swing and scores a bowling roll in Three.js
     else Mode: Beat Hopper
@@ -88,7 +88,7 @@ sequenceDiagram
 ### Architectural Breakdown:
 1. **Camera Sensor Core (`pose-tracker.js`)**: Uses MediaPipe Tasks Vision and filtered body landmarks for position, jump, leg, and hand-swing events. It does not track articulated finger joints.
 2. **Gateway Game Router (`app.js`)**: Coordinates onboarding, pause/results, and gameplay. It routes tracking events to the active game renderer.
-3. **Game Rendering**: The four original games use the `game-canvas` 2D renderer. Strike Lane and Beat Hopper dynamically load Three.js into a separate WebGL canvas so the existing games do not depend on the 3D runtime.
+3. **Game Rendering**: All six modes dynamically load Three.js into a separate WebGL canvas. The legacy 2D canvas remains for compatibility but is not used by the six game modes.
 4. **Web Audio FX Synthesizer (`SoundSynth`)**: Encompasses real-time procedural synthesizers wrapped in robust error bounds. It generates playful SFX dynamically on-the-fly, completely bypassing static file dependencies.
 
 ---
@@ -107,4 +107,4 @@ If you are playing on a device without a camera, or camera access is blocked:
 
 *   **Zero-Lag Skeletal Tracking**: Directly fetches light-weight MediaPipe Pose models asynchronously in the background.
 *   **Web Audio SFX Synthesizers**: Procedurally synthesizes sound effects (pop, bounce, slash, explosion, ticker click) using the browser's native Web Audio API, avoiding broken static audio file paths.
-*   **Unified Game Router State**: One gateway coordinates all six games, with a dedicated WebGL renderer for the two 3D games.
+*   **Unified Game Router State**: One gateway coordinates all six games through the shared WebGL renderer.

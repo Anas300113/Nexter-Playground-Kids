@@ -1,0 +1,2378 @@
+{
+  "formatVersion": 1,
+  "generatedBy": "scripts/generate-motion-pack.mjs",
+  "provenance": "All clips are project-authored procedural animation data; no third-party motion files or recordings are used.",
+  "fps": 30,
+  "skeleton": "nexter-humanoid-v1",
+  "fingerChannels": true,
+  "rootMotion": "included",
+  "clips": [
+    {
+      "id": "bowling.idle.stance",
+      "game": "strike-lane",
+      "action": "idle.stance",
+      "motionType": "idle",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 61,
+      "durationSeconds": 2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 13
+        },
+        {
+          "name": "execution",
+          "startFrame": 13,
+          "endFrame": 35
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 35,
+          "endFrame": 47
+        },
+        {
+          "name": "recovery",
+          "startFrame": 47,
+          "endFrame": 60
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.idle.stance.bvh"
+    },
+    {
+      "id": "bowling.ball.pickup.two-hand",
+      "game": "strike-lane",
+      "action": "ball.pickup.two-hand",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.ball.pickup.two-hand.bvh"
+    },
+    {
+      "id": "bowling.ball.pickup.one-hand",
+      "game": "strike-lane",
+      "action": "ball.pickup.one-hand",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.ball.pickup.one-hand.bvh"
+    },
+    {
+      "id": "bowling.approach.3-step",
+      "game": "strike-lane",
+      "action": "approach.3-step",
+      "motionType": "locomotion",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 73,
+      "durationSeconds": 2.4,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 16
+        },
+        {
+          "name": "execution",
+          "startFrame": 16,
+          "endFrame": 42
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 42,
+          "endFrame": 56
+        },
+        {
+          "name": "recovery",
+          "startFrame": 56,
+          "endFrame": 72
+        }
+      ],
+      "events": [
+        {
+          "name": "step-1",
+          "frame": 14
+        },
+        {
+          "name": "step-2",
+          "frame": 30
+        },
+        {
+          "name": "step-3",
+          "frame": 46
+        }
+      ],
+      "clip": "assets/motion/bowling.approach.3-step.bvh"
+    },
+    {
+      "id": "bowling.approach.5-step",
+      "game": "strike-lane",
+      "action": "approach.5-step",
+      "motionType": "locomotion",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 97,
+      "durationSeconds": 3.2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 21
+        },
+        {
+          "name": "execution",
+          "startFrame": 21,
+          "endFrame": 56
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 56,
+          "endFrame": 75
+        },
+        {
+          "name": "recovery",
+          "startFrame": 75,
+          "endFrame": 96
+        }
+      ],
+      "events": [
+        {
+          "name": "step-1",
+          "frame": 14
+        },
+        {
+          "name": "step-2",
+          "frame": 30
+        },
+        {
+          "name": "step-3",
+          "frame": 45
+        },
+        {
+          "name": "step-4",
+          "frame": 60
+        },
+        {
+          "name": "step-5",
+          "frame": 76
+        }
+      ],
+      "clip": "assets/motion/bowling.approach.5-step.bvh"
+    },
+    {
+      "id": "bowling.backswing",
+      "game": "strike-lane",
+      "action": "backswing",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.backswing.bvh"
+    },
+    {
+      "id": "bowling.release.low",
+      "game": "strike-lane",
+      "action": "release.low",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/bowling.release.low.bvh"
+    },
+    {
+      "id": "bowling.follow-through.balance",
+      "game": "strike-lane",
+      "action": "follow-through.balance",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.follow-through.balance.bvh"
+    },
+    {
+      "id": "bowling.watch-pins.idle",
+      "game": "strike-lane",
+      "action": "watch-pins.idle",
+      "motionType": "idle",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 61,
+      "durationSeconds": 2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 13
+        },
+        {
+          "name": "execution",
+          "startFrame": 13,
+          "endFrame": 35
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 35,
+          "endFrame": 47
+        },
+        {
+          "name": "recovery",
+          "startFrame": 47,
+          "endFrame": 60
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.watch-pins.idle.bvh"
+    },
+    {
+      "id": "bowling.celebrate.strike",
+      "game": "strike-lane",
+      "action": "celebrate.strike",
+      "motionType": "celebrate",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.celebrate.strike.bvh"
+    },
+    {
+      "id": "bowling.frustrate.gutter",
+      "game": "strike-lane",
+      "action": "frustrate.gutter",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/bowling.frustrate.gutter.bvh"
+    },
+    {
+      "id": "runner.idle.groove",
+      "game": "beat-hopper",
+      "action": "idle.groove",
+      "motionType": "idle",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 61,
+      "durationSeconds": 2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 13
+        },
+        {
+          "name": "execution",
+          "startFrame": 13,
+          "endFrame": 35
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 35,
+          "endFrame": 47
+        },
+        {
+          "name": "recovery",
+          "startFrame": 47,
+          "endFrame": 60
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.idle.groove.bvh"
+    },
+    {
+      "id": "runner.idle.beat-tap",
+      "game": "beat-hopper",
+      "action": "idle.beat-tap",
+      "motionType": "idle",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 61,
+      "durationSeconds": 2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 13
+        },
+        {
+          "name": "execution",
+          "startFrame": 13,
+          "endFrame": 35
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 35,
+          "endFrame": 47
+        },
+        {
+          "name": "recovery",
+          "startFrame": 47,
+          "endFrame": 60
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.idle.beat-tap.bvh"
+    },
+    {
+      "id": "runner.jog",
+      "game": "beat-hopper",
+      "action": "jog",
+      "motionType": "locomotion",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.jog.bvh"
+    },
+    {
+      "id": "runner.sprint",
+      "game": "beat-hopper",
+      "action": "sprint",
+      "motionType": "locomotion",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.sprint.bvh"
+    },
+    {
+      "id": "runner.hop.short",
+      "game": "beat-hopper",
+      "action": "hop.short",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/runner.hop.short.bvh"
+    },
+    {
+      "id": "runner.jump.high",
+      "game": "beat-hopper",
+      "action": "jump.high",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/runner.jump.high.bvh"
+    },
+    {
+      "id": "runner.double-jump.flip-tuck",
+      "game": "beat-hopper",
+      "action": "double-jump.flip-tuck",
+      "motionType": "air",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/runner.double-jump.flip-tuck.bvh"
+    },
+    {
+      "id": "runner.air.hang",
+      "game": "beat-hopper",
+      "action": "air.hang",
+      "motionType": "air",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.air.hang.bvh"
+    },
+    {
+      "id": "runner.land.roll-recover",
+      "game": "beat-hopper",
+      "action": "land.roll-recover",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.land.roll-recover.bvh"
+    },
+    {
+      "id": "runner.duck-slide",
+      "game": "beat-hopper",
+      "action": "duck-slide",
+      "motionType": "crouch",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.duck-slide.bvh"
+    },
+    {
+      "id": "runner.trip-stumble",
+      "game": "beat-hopper",
+      "action": "trip-stumble",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.trip-stumble.bvh"
+    },
+    {
+      "id": "runner.victory",
+      "game": "beat-hopper",
+      "action": "victory",
+      "motionType": "celebrate",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/runner.victory.bvh"
+    },
+    {
+      "id": "puppy.bounce.soft",
+      "game": "puppy-bounce",
+      "action": "bounce.soft",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/puppy.bounce.soft.bvh"
+    },
+    {
+      "id": "puppy.jump.anticipate",
+      "game": "puppy-bounce",
+      "action": "jump.anticipate",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/puppy.jump.anticipate.bvh"
+    },
+    {
+      "id": "puppy.jump.air-balance",
+      "game": "puppy-bounce",
+      "action": "jump.air-balance",
+      "motionType": "air",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [
+        {
+          "name": "takeoff",
+          "frame": 16
+        },
+        {
+          "name": "landing",
+          "frame": 42
+        }
+      ],
+      "clip": "assets/motion/puppy.jump.air-balance.bvh"
+    },
+    {
+      "id": "puppy.land.stabilize",
+      "game": "puppy-bounce",
+      "action": "land.stabilize",
+      "motionType": "jump",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 52,
+      "durationSeconds": 1.7,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 30
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 30,
+          "endFrame": 40
+        },
+        {
+          "name": "recovery",
+          "startFrame": 40,
+          "endFrame": 51
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/puppy.land.stabilize.bvh"
+    },
+    {
+      "id": "puppy.miss.wobble-fall",
+      "game": "puppy-bounce",
+      "action": "miss.wobble-fall",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/puppy.miss.wobble-fall.bvh"
+    },
+    {
+      "id": "puppy.cheer.clap",
+      "game": "puppy-bounce",
+      "action": "cheer.clap",
+      "motionType": "celebrate",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/puppy.cheer.clap.bvh"
+    },
+    {
+      "id": "slasher.ready",
+      "game": "fruit-slasher",
+      "action": "ready",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.ready.bvh"
+    },
+    {
+      "id": "slasher.diagonal.left-hand",
+      "game": "fruit-slasher",
+      "action": "diagonal.left-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.diagonal.left-hand.bvh"
+    },
+    {
+      "id": "slasher.diagonal.right-hand",
+      "game": "fruit-slasher",
+      "action": "diagonal.right-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.diagonal.right-hand.bvh"
+    },
+    {
+      "id": "slasher.horizontal.left-hand",
+      "game": "fruit-slasher",
+      "action": "horizontal.left-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.horizontal.left-hand.bvh"
+    },
+    {
+      "id": "slasher.horizontal.right-hand",
+      "game": "fruit-slasher",
+      "action": "horizontal.right-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.horizontal.right-hand.bvh"
+    },
+    {
+      "id": "slasher.vertical.left-hand",
+      "game": "fruit-slasher",
+      "action": "vertical.left-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.vertical.left-hand.bvh"
+    },
+    {
+      "id": "slasher.vertical.right-hand",
+      "game": "fruit-slasher",
+      "action": "vertical.right-hand",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.vertical.right-hand.bvh"
+    },
+    {
+      "id": "slasher.wrist-flick.fast",
+      "game": "fruit-slasher",
+      "action": "wrist-flick.fast",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.wrist-flick.fast.bvh"
+    },
+    {
+      "id": "slasher.combo.rapid",
+      "game": "fruit-slasher",
+      "action": "combo.rapid",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.combo.rapid.bvh"
+    },
+    {
+      "id": "slasher.parry-recoil.bomb",
+      "game": "fruit-slasher",
+      "action": "parry-recoil.bomb",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.parry-recoil.bomb.bvh"
+    },
+    {
+      "id": "slasher.flourish-sheathe",
+      "game": "fruit-slasher",
+      "action": "flourish-sheathe",
+      "motionType": "swing",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/slasher.flourish-sheathe.bvh"
+    },
+    {
+      "id": "pets.crouch",
+      "game": "pat-the-pets",
+      "action": "crouch",
+      "motionType": "crouch",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.crouch.bvh"
+    },
+    {
+      "id": "pets.kneel",
+      "game": "pat-the-pets",
+      "action": "kneel",
+      "motionType": "crouch",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.kneel.bvh"
+    },
+    {
+      "id": "pets.reach.slow",
+      "game": "pat-the-pets",
+      "action": "reach.slow",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.reach.slow.bvh"
+    },
+    {
+      "id": "pets.pat.gentle",
+      "game": "pat-the-pets",
+      "action": "pat.gentle",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/pets.pat.gentle.bvh"
+    },
+    {
+      "id": "pets.stroke.rhythmic",
+      "game": "pat-the-pets",
+      "action": "stroke.rhythmic",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "contact",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/pets.stroke.rhythmic.bvh"
+    },
+    {
+      "id": "pets.scratch.chin-ear",
+      "game": "pat-the-pets",
+      "action": "scratch.chin-ear",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.scratch.chin-ear.bvh"
+    },
+    {
+      "id": "pets.offer-treat",
+      "game": "pat-the-pets",
+      "action": "offer-treat",
+      "motionType": "interaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.offer-treat.bvh"
+    },
+    {
+      "id": "pets.react.warm-smile-nod",
+      "game": "pat-the-pets",
+      "action": "react.warm-smile-nod",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/pets.react.warm-smile-nod.bvh"
+    },
+    {
+      "id": "cosmic.idle.combat",
+      "game": "cosmic-defender",
+      "action": "idle.combat",
+      "motionType": "idle",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 61,
+      "durationSeconds": 2,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 13
+        },
+        {
+          "name": "execution",
+          "startFrame": 13,
+          "endFrame": 35
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 35,
+          "endFrame": 47
+        },
+        {
+          "name": "recovery",
+          "startFrame": 47,
+          "endFrame": 60
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.idle.combat.bvh"
+    },
+    {
+      "id": "cosmic.dodge.strafe-360",
+      "game": "cosmic-defender",
+      "action": "dodge.strafe-360",
+      "motionType": "dodge",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.dodge.strafe-360.bvh"
+    },
+    {
+      "id": "cosmic.dash.sidesteps",
+      "game": "cosmic-defender",
+      "action": "dash.sidesteps",
+      "motionType": "dodge",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.dash.sidesteps.bvh"
+    },
+    {
+      "id": "cosmic.aim.single-hand",
+      "game": "cosmic-defender",
+      "action": "aim.single-hand",
+      "motionType": "combat",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.aim.single-hand.bvh"
+    },
+    {
+      "id": "cosmic.aim.two-hand",
+      "game": "cosmic-defender",
+      "action": "aim.two-hand",
+      "motionType": "combat",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.aim.two-hand.bvh"
+    },
+    {
+      "id": "cosmic.fire.recoil",
+      "game": "cosmic-defender",
+      "action": "fire.recoil",
+      "motionType": "combat",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [
+        {
+          "name": "fire",
+          "frame": 24
+        }
+      ],
+      "clip": "assets/motion/cosmic.fire.recoil.bvh"
+    },
+    {
+      "id": "cosmic.shield.raise-block",
+      "game": "cosmic-defender",
+      "action": "shield.raise-block",
+      "motionType": "combat",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.shield.raise-block.bvh"
+    },
+    {
+      "id": "cosmic.reload-energy-charge",
+      "game": "cosmic-defender",
+      "action": "reload-energy-charge",
+      "motionType": "combat",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.reload-energy-charge.bvh"
+    },
+    {
+      "id": "cosmic.hit-flinch",
+      "game": "cosmic-defender",
+      "action": "hit-flinch",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.hit-flinch.bvh"
+    },
+    {
+      "id": "cosmic.defeat.collapse",
+      "game": "cosmic-defender",
+      "action": "defeat.collapse",
+      "motionType": "reaction",
+      "source": "project-authored-procedural",
+      "license": "project-authored",
+      "fps": 30,
+      "frameCount": 49,
+      "durationSeconds": 1.6,
+      "skeleton": "nexter-humanoid-v1",
+      "fingerChannels": true,
+      "rootMotion": "included",
+      "phases": [
+        {
+          "name": "anticipation",
+          "startFrame": 0,
+          "endFrame": 11
+        },
+        {
+          "name": "execution",
+          "startFrame": 11,
+          "endFrame": 28
+        },
+        {
+          "name": "follow-through",
+          "startFrame": 28,
+          "endFrame": 37
+        },
+        {
+          "name": "recovery",
+          "startFrame": 37,
+          "endFrame": 48
+        }
+      ],
+      "events": [],
+      "clip": "assets/motion/cosmic.defeat.collapse.bvh"
+    }
+  ]
+}

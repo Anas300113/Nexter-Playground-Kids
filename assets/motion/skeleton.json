@@ -1,0 +1,766 @@
+{
+  "id": "nexter-humanoid-v1",
+  "format": "BVH",
+  "units": {
+    "distance": "centimeters",
+    "rotation": "degrees"
+  },
+  "restPose": "T-pose",
+  "rootMotion": "included",
+  "rootChannels": [
+    "Xposition",
+    "Yposition",
+    "Zposition",
+    "Zrotation",
+    "Xrotation",
+    "Yrotation"
+  ],
+  "jointChannels": [
+    "Zrotation",
+    "Xrotation",
+    "Yrotation"
+  ],
+  "bones": [
+    {
+      "name": "Hips",
+      "parent": null,
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Spine",
+      "parent": "Hips",
+      "offset": [
+        0,
+        12,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Chest",
+      "parent": "Spine",
+      "offset": [
+        0,
+        18,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Neck",
+      "parent": "Chest",
+      "offset": [
+        0,
+        11,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Head",
+      "parent": "Neck",
+      "offset": [
+        0,
+        8,
+        0
+      ],
+      "endSite": [
+        0,
+        8,
+        0
+      ]
+    },
+    {
+      "name": "LeftShoulder",
+      "parent": "Chest",
+      "offset": [
+        -8,
+        8,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftArm",
+      "parent": "LeftShoulder",
+      "offset": [
+        -8,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftForeArm",
+      "parent": "LeftArm",
+      "offset": [
+        -25,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftHand",
+      "parent": "LeftForeArm",
+      "offset": [
+        -23,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftThumb1",
+      "parent": "LeftHand",
+      "offset": [
+        -2,
+        -2,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftThumb2",
+      "parent": "LeftThumb1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftThumb3",
+      "parent": "LeftThumb2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "LeftIndex1",
+      "parent": "LeftHand",
+      "offset": [
+        0,
+        3,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftIndex2",
+      "parent": "LeftIndex1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftIndex3",
+      "parent": "LeftIndex2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "LeftMiddle1",
+      "parent": "LeftHand",
+      "offset": [
+        0,
+        1,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftMiddle2",
+      "parent": "LeftMiddle1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftMiddle3",
+      "parent": "LeftMiddle2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "LeftRing1",
+      "parent": "LeftHand",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftRing2",
+      "parent": "LeftRing1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftRing3",
+      "parent": "LeftRing2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "LeftLittle1",
+      "parent": "LeftHand",
+      "offset": [
+        0,
+        -3,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftLittle2",
+      "parent": "LeftLittle1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftLittle3",
+      "parent": "LeftLittle2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "RightShoulder",
+      "parent": "Chest",
+      "offset": [
+        8,
+        8,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightArm",
+      "parent": "RightShoulder",
+      "offset": [
+        8,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightForeArm",
+      "parent": "RightArm",
+      "offset": [
+        25,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightHand",
+      "parent": "RightForeArm",
+      "offset": [
+        23,
+        0,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightThumb1",
+      "parent": "RightHand",
+      "offset": [
+        2,
+        -2,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightThumb2",
+      "parent": "RightThumb1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightThumb3",
+      "parent": "RightThumb2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "RightIndex1",
+      "parent": "RightHand",
+      "offset": [
+        0,
+        3,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightIndex2",
+      "parent": "RightIndex1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightIndex3",
+      "parent": "RightIndex2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "RightMiddle1",
+      "parent": "RightHand",
+      "offset": [
+        0,
+        1,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightMiddle2",
+      "parent": "RightMiddle1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightMiddle3",
+      "parent": "RightMiddle2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "RightRing1",
+      "parent": "RightHand",
+      "offset": [
+        0,
+        -1,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightRing2",
+      "parent": "RightRing1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightRing3",
+      "parent": "RightRing2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "RightLittle1",
+      "parent": "RightHand",
+      "offset": [
+        0,
+        -3,
+        1
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightLittle2",
+      "parent": "RightLittle1",
+      "offset": [
+        0,
+        0,
+        2.4
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightLittle3",
+      "parent": "RightLittle2",
+      "offset": [
+        0,
+        0,
+        2.1
+      ],
+      "endSite": [
+        0,
+        0,
+        1.7
+      ]
+    },
+    {
+      "name": "LeftUpLeg",
+      "parent": "Hips",
+      "offset": [
+        -9,
+        -5,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftLeg",
+      "parent": "LeftUpLeg",
+      "offset": [
+        0,
+        -40,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftFoot",
+      "parent": "LeftLeg",
+      "offset": [
+        0,
+        -37,
+        3
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "LeftToe",
+      "parent": "LeftFoot",
+      "offset": [
+        0,
+        0,
+        14
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightUpLeg",
+      "parent": "Hips",
+      "offset": [
+        9,
+        -5,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightLeg",
+      "parent": "RightUpLeg",
+      "offset": [
+        0,
+        -40,
+        0
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightFoot",
+      "parent": "RightLeg",
+      "offset": [
+        0,
+        -37,
+        3
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "RightToe",
+      "parent": "RightFoot",
+      "offset": [
+        0,
+        0,
+        14
+      ],
+      "endSite": [
+        0,
+        0,
+        4
+      ]
+    }
+  ],
+  "fingerBones": [
+    "LeftThumb1",
+    "LeftThumb2",
+    "LeftThumb3",
+    "LeftIndex1",
+    "LeftIndex2",
+    "LeftIndex3",
+    "LeftMiddle1",
+    "LeftMiddle2",
+    "LeftMiddle3",
+    "LeftRing1",
+    "LeftRing2",
+    "LeftRing3",
+    "LeftLittle1",
+    "LeftLittle2",
+    "LeftLittle3",
+    "RightThumb1",
+    "RightThumb2",
+    "RightThumb3",
+    "RightIndex1",
+    "RightIndex2",
+    "RightIndex3",
+    "RightMiddle1",
+    "RightMiddle2",
+    "RightMiddle3",
+    "RightRing1",
+    "RightRing2",
+    "RightRing3",
+    "RightLittle1",
+    "RightLittle2",
+    "RightLittle3"
+  ]
+}

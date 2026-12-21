@@ -7,8 +7,10 @@
 - Game entities and some rendering live in `modules/games/*.js`.
 - `pose-tracker.js` adapts MediaPipe Tasks Vision results to the existing games.
 - `src/` contains input, game-registry, settings, onboarding, and calibration helpers.
-- The current four playable games remain 2D canvas games. Strike Lane and Beat Hopper
-  are menu placeholders; this project does not yet contain six 3D games.
+- All six game modes route through the on-demand Three.js WebGL renderer and use
+  project-authored procedural gameplay geometry.
+- The games do not yet render articulated humanoid characters; the motion pack is
+  a separate asset deliverable.
 
 ## Input pipeline status
 
@@ -25,7 +27,8 @@
 
 - `app.js` is large and couples state, routing, rendering, and collision logic.
 - Replacing the tracker API requires preserving the rAF-driven initialization and replay path.
-- Three.js and cannon-es should be isolated to a future 3D game implementation.
+- Three.js is dynamically loaded for game scenes; cannon-es is not required by
+  the current procedural gameplay.
 - Browser camera access was previously denied, so live calibration and swing thresholds
   have not been verified in-browser.
 - No `package.json` is present; `node --test` runs the repository tests directly.
@@ -46,14 +49,23 @@
 
 ## 3D game checkpoint
 
-- Strike Lane and Beat Hopper now load a separate Three.js WebGL canvas on demand;
-  the four existing canvas games keep their original 2D renderer.
+- All six game modes load a separate Three.js WebGL canvas on demand.
 - Strike Lane uses wrist swing release for rolls, hand position for aim, bowling
   scorecard rules, and Space as a keyboard fallback.
 - Beat Hopper uses body lean for lane changes, jump onset (or seated two-hand raise)
   for hops, and Space/arrow keys as keyboard fallbacks.
-- The new games use procedural geometry and gameplay logic. They do not include
-  licensed motion clips or articulated character animation.
-- Browser verification loaded Three.js and rendered both games. Camera permission
-  was denied in the test browser, so live gesture controls were not verified.
-- The four original games are still 2D; this does not convert all six games to 3D.
+- Puppy Bounce, Fruit Slasher, Pat-the-Pets, and Cosmic Defender use the shared
+  Three.js renderer with pointer/keyboard fallbacks.
+- The games use procedural geometry and gameplay logic. The standalone
+  project-authored BVH pack includes articulated body/finger channels but is
+  not yet played by an in-game humanoid character; no licensed third-party
+  motion clips are included.
+- Browser verification loaded all six Three.js scenes. Camera permission was
+  denied in the test browser, so live gesture controls were not verified.
+
+## Motion pack checkpoint
+
+- Motion source and coverage requirements are listed in `MOTION_DATA_MANIFEST.md`.
+- Any generated clips must be project-authored procedural data with explicit
+  phases, skeleton metadata, and finger-joint channels; they are not mocap recordings.
+- No external motion assets are bundled without asset-specific commercial clearance.

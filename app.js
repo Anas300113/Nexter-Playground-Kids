@@ -17,6 +17,8 @@ import { MenuController } from './src/shell/menu.js';
 import { applyAccessibilitySettings, loadSettings, saveSettings } from './src/shell/settings.js';
 import { TUNING } from './src/config/tuning.js';
 
+const THREE_GAME_IDS = new Set(GAME_REGISTRY.map(({ id }) => id));
+
 // ==========================================
 // Main Unified Game Engine Coordinator
 // ==========================================
@@ -106,6 +108,17 @@ class GameEngine {
     this.rightLegTargetOffset = { x: 0, y: 0 };
     this.hasLegTracking = false;
     this.playerIsJumping = false;
+    this.motionInput = {
+      leftHand: this.leftHandTargetOffset,
+      rightHand: this.rightHandTargetOffset,
+      leftLeg: this.leftLegTargetOffset,
+      rightLeg: this.rightLegTargetOffset,
+      hasLegTracking: false,
+      isJumping: false,
+      handsUp: false,
+      leftHandSpeed: 0,
+      rightHandSpeed: 0,
+    };
     
     // Left/Right Hand previous tracking positions for slicing trails
     this.prevLeftHandPos = null;
@@ -229,6 +242,7 @@ class GameEngine {
       }
       
       if (e.key === ' ' || e.key === 'Spacebar') {
+        this.pendingJump = true;
         this.playerIsJumping = true;
         setTimeout(() => {
           this.playerIsJumping = false;
@@ -262,6 +276,22 @@ class GameEngine {
       this.rightHandTargetOffset.y = (mouseY - (py + 18)) * 0.015;
     });
 
+    this.threeCanvas.addEventListener('pointermove', (e) => {
+      const rect = this.threeCanvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      this.puppetXTarget = x;
+      this.leftHandTargetOffset = { x: (x - 0.5) * 2.5, y: (y - 0.5) * 2.5 };
+      this.rightHandTargetOffset = { ...this.leftHandTargetOffset };
+      this.motionInput.leftHandSpeed = 2;
+      this.motionInput.rightHandSpeed = 2;
+      clearTimeout(this.pointerSpeedTimeout);
+      this.pointerSpeedTimeout = setTimeout(() => {
+        this.motionInput.leftHandSpeed = 0;
+        this.motionInput.rightHandSpeed = 0;
+      }, 120);
+    });
+
     window.addEventListener('resize', () => this.resizeCanvas());
   }
 
@@ -291,6 +321,19 @@ class GameEngine {
       this.hasLegTracking = !!data.hasLegTracking;
       this.playerIsJumping = this.settings.seatedMode ? data.handsUp : data.isJumping;
       const frame = data.frame;
+      const leftWrist = frame?.lm?.[15];
+      const rightWrist = frame?.lm?.[16];
+      this.motionInput = {
+        leftHand: this.leftHandTargetOffset,
+        rightHand: this.rightHandTargetOffset,
+        leftLeg: this.leftLegTargetOffset,
+        rightLeg: this.rightLegTargetOffset,
+        hasLegTracking: this.hasLegTracking,
+        isJumping: this.playerIsJumping,
+        handsUp: data.handsUp,
+        leftHandSpeed: leftWrist ? Math.hypot(leftWrist.vx || 0, leftWrist.vy || 0) : 0,
+        rightHandSpeed: rightWrist ? Math.hypot(rightWrist.vx || 0, rightWrist.vy || 0) : 0,
+      };
       if (this.gameState === 'playing' && this.gameMode === 'strike-lane' &&
           frame?.swing?.release) {
         this.pendingSwing = { ...frame.swing, aimX: 1 - frame.swing.aimX };
@@ -305,7 +348,7 @@ class GameEngine {
         const gestureStarted = data.jumpOnset ||
           (data.handsUp && !this.lastHandsUp) ||
           (wristMoving && !this.lastWristMoving);
-        if (this.gameState === 'playing' && this.gameMode === 'beat-hopper' &&
+        if (this.gameState === 'playing' &&
             (data.jumpOnset || (this.settings.seatedMode && data.handsUp && !this.lastHandsUp))) {
           this.pendingJump = true;
         }
@@ -504,7 +547,7 @@ class GameEngine {
         if (!GAME_REGISTRY.some((game) => game.id === gameId)) return;
         const selectionToken = ++this.gameSelectionToken;
         const gameLoadStatus = document.getElementById('game-load-status');
-        const isThreeGame = gameId === 'strike-lane' || gameId === 'beat-hopper';
+        const isThreeGame = THREE_GAME_IDS.has(gameId);
         if (isThreeGame && !this.threeGames) {
           gameLoadStatus.textContent = 'Loading the 3D game…';
           gameLoadStatus.hidden = false;
@@ -536,9 +579,15 @@ class GameEngine {
         this.threeCanvas.hidden = !isThreeGame;
         const gameplayHint = document.getElementById('gameplay-hint');
         gameplayHint.hidden = !isThreeGame;
-        gameplayHint.textContent = gameId === 'strike-lane'
-          ? 'Swing one arm to roll, or press Space. Move your hand sideways to aim.'
-          : 'Lean left or right to change lanes; jump or raise both hands to hop. Space also jumps.';
+        const instructions = {
+          puppy: 'Lean to guide the puppy, wave your hands or kick to bounce balloons. Space jumps.',
+          fruits: 'Swipe through fruit with either hand; avoid the spiky bombs. Move the pointer to swipe.',
+          pets: 'Reach toward the pets for a gentle pat. Move the pointer to reach without a camera.',
+          cosmic: 'Lean to steer the shield and protect the ship. Arrow keys steer.',
+          'strike-lane': 'Swing one arm to roll, or press Space. Move your hand sideways to aim.',
+          'beat-hopper': 'Lean left or right to change lanes; jump or raise both hands to hop. Space also jumps.',
+        };
+        gameplayHint.textContent = instructions[gameId];
         this.menuController.reset();
         try {
           localStorage.setItem('motion-last-played', gameId);
@@ -709,7 +758,7 @@ class GameEngine {
         TUNING.difficulty.easy.gameSpeedMultiplier;
       this.speedSlider.value = String(this.speedMultiplier);
       this.speedMultiplierValEl.textContent = `${this.speedMultiplier.toFixed(1)}x`;
-      if (this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper') {
+      if (THREE_GAME_IDS.has(this.gameMode)) {
         if (this.roundNeedsReset) {
           this.threeGames.start(this.gameMode, difficulty, this.speedMultiplier);
           this.roundNeedsReset = false;
@@ -832,12 +881,13 @@ class GameEngine {
       this.updateGameLogic();
     }
 
-    const isThreeGame = this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper';
+    const isThreeGame = THREE_GAME_IDS.has(this.gameMode);
     if (isThreeGame) {
       if (this.threeGames && !this.threeCanvas.hidden && this.gameState === 'playing') {
         this.threeGames.update(delta, {
           playing: true,
           x: this.puppetXTarget,
+          ...this.motionInput,
           speedMultiplier: this.speedMultiplier,
           throwRequested: this.pendingThrow,
           swing: this.pendingSwing,
@@ -961,7 +1011,7 @@ class GameEngine {
   }
 
   updateGameLogic() {
-    if (this.gameMode === 'strike-lane' || this.gameMode === 'beat-hopper') return;
+    if (THREE_GAME_IDS.has(this.gameMode)) return;
     const w = this.canvas.width;
     const h = this.canvas.height;
 

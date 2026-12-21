@@ -2,10 +2,11 @@
 
 ## Scope and shipping rule
 
-This is a source and coverage manifest, not a bundled motion pack. No third-party
-motion files have been downloaded or copied into the repository. The project
-must not ship an animation unless its specific asset and license have been
-checked for the intended distribution.
+This document records source/license review and required motion coverage. The
+project-authored procedural pack is generated locally from the action definitions
+below; it is not mocap and does not use third-party motion files. The project
+must not ship an external animation unless its specific asset and license have
+been checked for the intended distribution.
 
 Use commercial-use-cleared sources only. When no suitable cleared clip is
 available, use a project-authored procedural placeholder and identify it as
@@ -13,9 +14,9 @@ procedural in the asset manifest. Do not use Motion-X, AMASS, or BABEL in a
 commercial build. Their listed terms limit use to non-commercial research,
 education, or artistic activity, and restrict redistribution.
 
-The request describes six 3D games; this document specifies their motion asset
-coverage only. It does not change the current rendering architecture or convert
-the four existing canvas games to 3D.
+All six game modes now use the shared Three.js renderer with procedural gameplay
+geometry. The renderer does not yet animate a humanoid avatar; the generated
+motion pack is a separate asset deliverable.
 
 ## Source assessment
 
@@ -37,33 +38,20 @@ attribution requirement before accepting an asset.
 
 ## Runtime asset format
 
-Use a project-owned, normalized humanoid skeleton and retarget imported motion
-offline during development. Runtime clips should be self-hosted and require no
-build step. Keep the skeleton version and retargeting metadata alongside every
-clip.
+The generated pack uses one project-authored BVH clip per action. It has a
+normalized T-pose humanoid hierarchy, three rotation channels on every joint,
+and separate root translation channels. Clip metadata records phase ranges,
+events, frame rate, skeleton version, and provenance in `assets/motion/index.json`;
+the joint offsets and channel ordering are in `assets/motion/skeleton.json`.
+All clips are 30 FPS, use centimeters/degrees, and include articulated thumb,
+index, middle, ring, and little-finger joints. Root translation is explicitly
+included in each clip. No runtime build or retargeting step is required.
 
-```json
-{
-  "id": "bowling.release.right",
-  "game": "strike-lane",
-  "action": "release",
-  "phase": "execution",
-  "source": "procedural",
-  "license": "project-authored",
-  "fps": 60,
-  "skeleton": "playground-humanoid-v1",
-  "fingerChannels": true,
-  "rootMotion": "in-place",
-  "clip": "assets/motion/bowling-release-right.json"
-}
-```
-
-For a sourced clip, replace `source` and `license` with the provider and the
-specific asset's recorded terms. `fingerChannels` must describe actual channels,
-not merely the presence of a hand mesh. Use consistent rest orientation and
-units; state root motion as `in-place` or `included`. Target 30–60 fps. Preserve
-anticipation, action, follow-through, recovery, idle, and reaction as separately
-labelled clips or explicit time ranges. No sample files are included yet.
+The generator is `scripts/generate-motion-pack.mjs`. Re-run it after changing
+action coverage in this manifest. Each action target has anticipation, execution,
+follow-through, and recovery ranges; idle/reaction clips are explicitly tagged.
+These procedurally generated animations are starter motion assets, not
+performance-captured or quality-approved character acting.
 
 ## Required action coverage
 
@@ -152,18 +140,21 @@ exists.
 
 ## Coverage and acceptance status
 
-- **Full action list represented:** yes, as required targets above.
-- **Commercially cleared motion files included:** no.
-- **Finger articulation in every target:** required in the project skeleton; absent
-  or unverified in external candidates, so author procedural finger poses or
-  obtain an explicitly licensed full-hand source.
+- **Full action list represented:** generated clips are checked against every
+  required action ID listed above.
+- **Commercially cleared third-party motion files included:** no; all generated
+  clips are project-authored procedural data.
+- **Finger articulation in every target:** generated BVH clips include actual
+  rotation channels for all five fingers on both hands.
 - **Source sequence catalogued and retargeted:** no; this requires asset-level
   review and local import/rig validation.
 - **Suitability as runtime gameplay animation:** not validated. The user's camera
   input layer tracks body landmarks, not articulated fingers; hand/finger motion
   here is for rendered characters, not player input.
-- **Phase boundary:** the existing four games remain 2D canvas games under the
-  approved architecture. This manifest does not claim six 3D games exist.
+- **Rendered avatar integration:** not implemented; the BVH pack is not yet
+  retargeted to or played by an in-game humanoid character.
+- **Live camera controls:** not verified with real-camera evidence. MediaPipe
+  provides body landmarks, not articulated finger input.
 
 ## References reviewed
 

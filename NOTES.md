@@ -69,3 +69,23 @@
 - Any generated clips must be project-authored procedural data with explicit
   phases, skeleton metadata, and finger-joint channels; they are not mocap recordings.
 - No external motion assets are bundled without asset-specific commercial clearance.
+
+## Phase 4 accessibility and contrast
+
+- Removed the unused speed slider and pause button; speed remains difficulty-driven.
+- Replaced the full-screen Level Up dialog with an in-game banner. Keyboard, click,
+  and the existing both-hands-up gesture still advance the level.
+- The camera preview remains available as a floating mirror; sidebar and carousel
+  layout rules were removed.
+- Manual WCAG relative-luminance checks (foreground on background): white on
+  `#0E1430` 18.08:1, `#161F43` 16.02:1, `#121A37` 17.09:1, `#202B52` 13.74:1;
+  `#E3E9F8` on `#161F43` 13.18:1 and `#0E1430` 14.88:1; `#EAFFF5` on
+  `#193C34` 11.58:1; `#65D8FF` on `#161F43` 9.78:1; `#FFF3A3` on `#3F3510`
+  10.76:1; `#FEF08A` on blended `#484643` 8.08:1; white on `#164B3B`
+  9.98:1, `#27345F` 12.05:1, and `#33305F` 12.15:1.
+- Each listed normal-contrast pair exceeds the 4.5:1 WCAG AA text threshold;
+  the high-contrast pairs listed below exceed the 7:1 AAA threshold.
+- Intro CTA now uses `#0E1430` over its `#FF886D`–`#E84A9C` gradient
+  (minimum endpoint 5.07:1); high-contrast white on black is 21:1 and yellow
+  on black is 19.56:1. Position countdown text is white over a 94%-opaque
+  dark layer (at least 16.95:1 against a white underlying frame).

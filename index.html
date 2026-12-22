@@ -3,13 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Motion Playground — Kids Motion Games</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css">
+  <title>PlayNext — Motion Games</title>
   <link rel="stylesheet" href="styles.css?v=2">
   <link rel="stylesheet" href="styles/ui.css">
+  <link rel="stylesheet" href="styles/tokens.css">
   
   <script type="importmap">
     {
@@ -23,52 +20,20 @@
 </head>
 <body>
   <div id="app-container">
-    <!-- Camera Overlay (Mirror preview for kid) -->
+    <!-- Camera mirror used by the home and gameplay HUD -->
     <div id="camera-container" class="glass-panel">
-      <div class="camera-title">🎥 Your Camera</div>
+      <div class="camera-title">Camera mirror</div>
       <div class="video-wrapper">
-        <video id="webcam" autoplay playsinline></video>
-        <canvas id="camera-overlay"></canvas>
+        <video id="webcam" autoplay playsinline aria-label="Live camera mirror"></video>
+        <canvas id="camera-overlay" aria-hidden="true"></canvas>
       </div>
       <div id="camera-status" class="status-connecting">Initializing Camera...</div>
-      
-      <!-- Game Settings Speed Control -->
-      <div class="settings-control">
-        <label for="speed-slider" class="settings-label">🎈 Speed Control</label>
-        <div class="slider-wrapper">
-          <span class="slider-emoji">🐢</span>
-          <input type="range" id="speed-slider" min="0.5" max="2.5" step="0.1" value="1.2">
-          <span class="slider-emoji">🚀</span>
-        </div>
-        <div class="speed-value-display">Multiplier: <span id="speed-multiplier-val">1.2x</span></div>
-      </div>
     </div>
 
     <!-- Main Game Area -->
     <div id="game-container">
       <!-- HUD Dashboard -->
-      <div id="hud" class="glass-panel">
-        <div class="hud-item">
-          <span class="hud-label">Score</span>
-          <span id="score-val" class="hud-value">0</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">Level</span>
-          <span id="level-val" class="hud-value font-bounce">1</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">Time Left</span>
-          <div class="timer-bar-container">
-            <div id="timer-bar"></div>
-          </div>
-          <span id="timer-val" class="hud-value">60s</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">Hearts</span>
-          <span id="hearts-val" class="hud-value">❤️️❤️️❤️️</span>
-        </div>
-      </div>
-      <button id="btn-pause" class="shell-button game-pause-button" type="button" aria-label="Pause game" hidden>Ⅱ Pause</button>
+      <div id="hud" class="hud-console" hidden></div>
 
       <!-- Main Game Rendering Canvas -->
       <canvas id="game-canvas"></canvas>
@@ -76,182 +41,28 @@
       <div id="gameplay-hint" role="status" aria-live="polite" hidden></div>
       <div id="game-load-status" role="alert" aria-live="assertive" hidden></div>
 
-      <!-- Kids Motion Playground Landing Hub -->
       <div id="screen-welcome" class="screen-overlay active">
-        <div class="card glass-panel text-center pulse-glow playground-hub-card">
-          <h1 class="game-title">🎈 Motion Playground 🎈</h1>
-          <p class="game-subtitle">Step back from the camera and choose a fun motion game to play!</p>
-          <div class="shell-toolbar">
-            <button id="btn-open-settings" class="shell-button" type="button" aria-haspopup="dialog">⚙️ Settings</button>
-          </div>
-          
-          <!-- Unified Camera Calibration Bar -->
-          <div id="hub-calibration-status" class="status-connecting">🎥 Initializing Camera tracking...</div>
-          <div class="calibration-guide" aria-label="Camera setup checks">
-            <span id="calibration-shoulders" data-state="waiting">Shoulders</span>
-            <span id="calibration-hips" data-state="waiting">Hips</span>
-            <span id="calibration-wrists" data-state="waiting">Wrists</span>
-            <span id="calibration-distance" data-state="waiting">Distance</span>
-          </div>
-          <p id="hub-calibration-feedback" role="status" aria-live="polite">Stand where your whole body fits in view.</p>
-          
-          <div class="carousel-wrapper">
-            <!-- Card 1: Puppy Balloon Bounce -->
-            <div class="game-card" id="card-puppy" data-game="puppy">
-              <span class="game-card-icon">🐶</span>
-              <h3>Puppy Bounce</h3>
-              <p class="game-card-desc">Move side-to-side, wave your paws, and kick your legs to bounce falling balloons back up!</p>
-              <div class="game-card-meta">🚶 Body lean, 👐 Arms & 🦵 Legs</div>
-              <button class="btn btn-primary btn-play-game" data-game="puppy" id="btn-start" disabled>Waiting...</button>
-            </div>
-
-            <!-- Card 2: Magic Fruit Slasher -->
-            <div class="game-card" id="card-fruits" data-game="fruits">
-              <span class="game-card-icon">🍉</span>
-              <h3>Fruit Slasher</h3>
-              <p class="game-card-desc">Wave your arms to slice flying sweet fruits! Watch out for bombs!</p>
-              <div class="game-card-meta">👐 Dual-arm waving</div>
-              <button class="btn btn-primary btn-play-game" data-game="fruits" disabled>Waiting...</button>
-            </div>
-
-            <!-- Card 3: Pat-the-Pets -->
-            <div class="game-card" id="card-pets" data-game="pets">
-              <span class="game-card-icon">🐹</span>
-              <h3>Pat-the-Pets</h3>
-              <p class="game-card-desc">Reach high and low to pat hamsters popping out of the grass!</p>
-              <div class="game-card-meta">👐 High/low reaches</div>
-              <button class="btn btn-primary btn-play-game" data-game="pets" disabled>Waiting...</button>
-            </div>
-
-            <!-- Card 4: Cosmic Shield -->
-            <div class="game-card" id="card-cosmic" data-game="cosmic">
-              <span class="game-card-icon">🚀</span>
-              <h3>Cosmic Defender</h3>
-              <p class="game-card-desc">Tilt your body left/right to spin a glowing shield and block meteors!</p>
-              <div class="game-card-meta">🚶 Shoulder tilt & lean</div>
-              <button class="btn btn-primary btn-play-game" data-game="cosmic" disabled>Waiting...</button>
-            </div>
-            <div class="game-card" id="card-strike-lane" data-game="strike-lane">
-              <span class="game-card-icon" aria-hidden="true">🎳</span>
-              <h3>Strike Lane</h3>
-              <p class="game-card-desc">Roll the ball with a smooth arm swing.</p>
-              <div class="game-card-meta">Arm swing</div>
-              <button class="btn btn-primary btn-play-game" data-game="strike-lane" disabled>Waiting...</button>
-            </div>
-            <div class="game-card" id="card-beat-hopper" data-game="beat-hopper">
-              <span class="game-card-icon" aria-hidden="true">🎵</span>
-              <h3>Beat Hopper</h3>
-              <p class="game-card-desc">Jump to the beat and dodge playful shapes.</p>
-              <div class="game-card-meta">Jump or seated arm raise</div>
-              <button class="btn btn-primary btn-play-game" data-game="beat-hopper" disabled>Waiting...</button>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <div id="screen-onboarding" class="screen-overlay hidden" aria-labelledby="onboarding-title" aria-modal="true" role="dialog">
-        <div class="shell-dialog text-center">
-          <h2 id="onboarding-title">How to play</h2>
-          <div class="onboarding-step">
-            <div id="onboarding-icon" class="onboarding-icon" aria-hidden="true">🎮</div>
-            <h3 id="onboarding-step-title">Ready?</h3>
-            <p id="onboarding-step-text"></p>
-          </div>
-          <div id="onboarding-dots" class="onboarding-dots" aria-hidden="true"></div>
-          <button id="btn-onboarding-next" class="btn btn-primary" type="button">Next</button>
-          <button id="btn-onboarding-skip" class="shell-button" type="button">Skip</button>
-        </div>
-      </div>
+      <div id="screen-intro" class="screen-overlay screen-intro hidden"></div>
 
-      <div id="screen-settings" class="screen-overlay hidden" aria-labelledby="settings-title" aria-modal="true" role="dialog">
-        <div class="shell-dialog">
-          <h2 id="settings-title">Settings</h2>
-          <div class="settings-grid">
-            <label class="setting-row">Overall difficulty
-              <select id="setting-difficulty">
-                <option value="easy">Easy</option><option value="normal">Normal</option><option value="pro">Pro</option>
-              </select>
-            </label>
-            <label class="setting-row">Game override
-              <select id="setting-game">
-                <option value="">Use overall difficulty</option>
-                <option value="puppy">Puppy Bounce</option><option value="fruits">Fruit Slasher</option>
-                <option value="pets">Pat-the-Pets</option><option value="cosmic">Cosmic Defender</option>
-                <option value="strike-lane">Strike Lane</option><option value="beat-hopper">Beat Hopper</option>
-              </select>
-            </label>
-            <label class="setting-row">Selected game difficulty
-              <select id="setting-game-difficulty">
-                <option value="">Use overall difficulty</option>
-                <option value="easy">Easy</option><option value="normal">Normal</option><option value="pro">Pro</option>
-              </select>
-            </label>
-            <label class="setting-row">Hold to select (seconds)
-              <input id="setting-hold" type="range" min="1" max="2.5" step="0.1" value="1.4">
-              <output id="setting-hold-value">1.4 s</output>
-            </label>
-            <label class="setting-row"><span>High contrast</span><input id="setting-contrast" type="checkbox"></label>
-            <label class="setting-row"><span>Reduce motion</span><input id="setting-reduced-motion" type="checkbox"></label>
-            <label class="setting-row"><span>Seated mode</span><input id="setting-seated" type="checkbox"></label>
-          </div>
-          <button id="btn-close-settings" class="btn btn-primary" type="button">Done</button>
-        </div>
-      </div>
+      <div id="screen-settings" class="screen-overlay settings-overlay hidden"></div>
 
-      <div id="screen-pause" class="screen-overlay hidden" aria-labelledby="pause-title" aria-modal="true" role="dialog">
-        <div class="shell-dialog text-center">
-          <h2 id="pause-title">Paused</h2>
-          <p id="pause-message">Take a little break. Your game is waiting.</p>
-          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
-          <button id="btn-pause-menu" class="shell-button" type="button">Menu</button>
-        </div>
-      </div>
+      <div id="screen-pause" class="screen-overlay console-overlay hidden"></div>
 
-      <!-- Calibration & Setup Screen -->
-      <div id="screen-calibration" class="screen-overlay hidden">
-        <div class="card glass-panel text-center">
-          <h2>🤖 Tracking Calibration</h2>
-          <p>Please stand in the center of the camera view until we detect your body.</p>
-          <div class="loading-spinner"></div>
-          <p id="calibration-feedback" class="pulse-text">Searching for player...</p>
-        </div>
-      </div>
+      <div id="screen-position" class="screen-overlay screen-position hidden"></div>
 
-      <!-- 3-Second Setup Countdown Screen -->
-      <div id="screen-countdown" class="screen-overlay hidden">
-        <div class="card glass-panel text-center countdown-card">
-          <h2 class="countdown-title" tabindex="-1">Get Ready! Stand Back! 🐶</h2>
-          <div id="countdown-number" class="countdown-num">3</div>
-          <p class="countdown-tip">Prepare to move and swat balloons!</p>
+      <section id="levelup-banner" class="levelup-banner" aria-labelledby="levelup-title" hidden>
+        <div class="levelup-copy">
+          <h2 id="levelup-title">Level complete!</h2>
+          <p id="level-desc-text" aria-live="polite"></p>
         </div>
-      </div>
+        <button id="btn-next-level" class="levelup-action" type="button">
+          Start level <span id="btn-next-level-num">2</span>
+        </button>
+      </section>
 
-      <!-- Level Up Screen -->
-      <div id="screen-levelup" class="screen-overlay hidden">
-        <div class="card glass-panel text-center pop-in">
-          <h2 class="congrats-title">🎉 LEVEL COMPLETED!</h2>
-          <p>Super Job! You saved the balloons!</p>
-          <div class="next-level-badge">Level <span id="next-level-num">2</span></div>
-          <p class="level-desc" id="level-desc-text">Get ready, wind is picking up and balloons fall faster!</p>
-          <button id="btn-next-level" class="btn btn-primary">Start Level <span id="btn-next-level-num">2</span></button>
-          <p class="hands-up-tip">🙌 Raise both hands high to start next level! 🙌</p>
-        </div>
-      </div>
-
-      <!-- Game Over Screen -->
-      <div id="screen-gameover" class="screen-overlay hidden">
-        <div class="card glass-panel text-center pop-in">
-          <h2 class="gameover-title">🌟 Great playing!</h2>
-          <p>Your score</p>
-          <div class="stats-summary">
-            <div>Final Score: <span id="final-score" class="highlight-val">0</span></div>
-            <div>Personal Best: <span id="best-score" class="highlight-val">0</span></div>
-          </div>
-          <p id="results-stats" aria-live="polite">Levels cleared: <span id="final-level" class="highlight-val">0</span></p>
-          <button id="btn-restart" class="btn btn-primary" type="button">Play again</button>
-          <button id="btn-results-menu" class="shell-button" type="button">Menu</button>
-        </div>
-      </div>
+      <div id="screen-results" class="screen-overlay console-overlay hidden"></div>
     </div>
   </div>
 

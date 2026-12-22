@@ -16,12 +16,8 @@ body {
 
 /* Master Container */
 #app-container {
-  display: flex;
-  flex-direction: row;
   width: 100vw;
   height: 100vh;
-  padding: 16px;
-  gap: 16px;
 }
 
 /* Glassmorphism Panel base */
@@ -35,14 +31,11 @@ body {
   transition: all 0.3s ease;
 }
 
-/* Camera Sidebar Container */
+/* Camera mirror widget */
 #camera-container {
-  width: 320px;
   display: flex;
   flex-direction: column;
-  padding: 16px;
   gap: 12px;
-  height: 100%;
 }
 
 .camera-title {
@@ -105,7 +98,6 @@ body {
 
 /* Main Game Area container */
 #game-container {
-  flex: 1;
   position: relative;
   border-radius: 24px;
   overflow: hidden;
@@ -393,21 +385,6 @@ body {
   color: #f472b6;
 }
 
-/* Level Up badge */
-.next-level-badge {
-  font-size: 3.5rem;
-  font-weight: 700;
-  color: #4ade80;
-  margin: 20px 0;
-  animation: fontBounce 0.8s infinite alternate;
-}
-
-.level-desc {
-  color: #94a3b8;
-  margin-bottom: 24px;
-  font-size: 1.1rem;
-}
-
 /* Gameover statistics */
 .stats-summary {
   display: flex;
@@ -434,30 +411,6 @@ body {
 @keyframes popIn {
   0% { transform: scale(0.85); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
-}
-
-/* Responsive viewports for portrait orientation */
-@media (max-width: 992px) {
-  #app-container {
-    flex-direction: column-reverse;
-  }
-  
-  #camera-container {
-    width: 100%;
-    height: 180px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-around;
-  }
-  
-  .video-wrapper {
-    height: 100%;
-    width: auto;
-  }
-  
-  #game-container {
-    flex: 1;
-  }
 }
 
 /* Countdown Screen Stylings */
@@ -493,14 +446,6 @@ body {
   font-size: 1.1rem;
 }
 
-/* Kids Motion Playground Hub Stylings */
-.playground-hub-card {
-  max-width: 1100px !important;
-  width: 95%;
-  background: rgba(30, 27, 75, 0.9);
-  padding: 30px 40px !important;
-}
-
 #hub-calibration-status {
   text-align: center;
   font-weight: 600;
@@ -510,14 +455,6 @@ body {
   max-width: 500px;
   margin: 0 auto 24px auto;
   box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-}
-
-.carousel-wrapper {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-top: 16px;
-  width: 100%;
 }
 
 .game-card {
@@ -531,14 +468,6 @@ body {
   justify-content: space-between;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  height: 380px;
-}
-
-.game-card:hover {
-  transform: translateY(-8px);
-  background: rgba(255, 255, 255, 0.08);
-  border-color: #38bdf8;
-  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
 }
 
 .game-card-icon {
@@ -580,97 +509,98 @@ body {
   border-radius: 16px;
 }
 
-/* Adjust layout on smaller viewports */
-@media (max-width: 1200px) {
-  .playground-hub-card {
-    max-width: 680px !important;
-  }
-  .carousel-wrapper {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .game-card {
-    height: 350px;
-  }
-}
-
-@media (max-width: 640px) {
-  .carousel-wrapper {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Custom Settings Speed Slider UI */
-.settings-control {
-  margin-top: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 14px;
-  border-radius: 20px;
+.levelup-banner {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
-}
-
-.settings-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #a5b4fc;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-align: center;
-}
-
-.slider-wrapper {
-  display: flex;
+  width: min(920px, calc(100% - 48px));
   align-items: center;
-  gap: 12px;
-  width: 100%;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 32px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #65d8ff;
+  border-radius: 28px;
+  background: #121a37;
+  color: #ffffff;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 55%);
 }
 
-.slider-emoji {
-  font-size: 1.35rem;
+.levelup-banner[hidden] {
+  display: none;
 }
 
-input[type="range"]#speed-slider {
-  -webkit-appearance: none;
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 999px;
-  outline: none;
+.levelup-copy h2 {
+  margin-bottom: 8px;
+  font-size: 32px;
 }
 
-input[type="range"]#speed-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+.levelup-copy p {
+  color: #e3e9f8;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.levelup-action {
+  flex: 0 0 auto;
+  min-height: 72px;
+  padding: 12px 24px;
+  border: 3px solid #ffffff;
+  border-radius: 20px;
+  background: #164b3b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(236, 72, 153, 0.6);
-  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  border: 2px solid #ffffff;
 }
 
-input[type="range"]#speed-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.22);
+.levelup-action:focus-visible {
+  outline: 6px solid #ffe66d;
+  outline-offset: 4px;
 }
 
-.speed-value-display {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #38bdf8;
-  text-align: center;
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+#screen-intro .intro-start {
+  color: #0e1430;
 }
 
-.hands-up-tip {
-  margin-top: 15px;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fbbf24;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
-  animation: pulse 1.5s infinite;
+#screen-position .position-countdown {
+  background: rgb(8 13 31 / 94%);
+  text-shadow: none;
+}
+
+:root[data-contrast="high"] #screen-intro .intro-start {
+  border-color: #ffff00;
+  background: #000000;
+  color: #ffff00;
+}
+
+:root[data-contrast="high"] #screen-position .position-countdown {
+  background: #000000;
+  color: #ffff00;
+}
+
+:root[data-contrast="high"] .levelup-banner {
+  border-color: #ffff00;
+  background: #000000;
+  color: #ffffff;
+}
+
+:root[data-contrast="high"] .levelup-copy p {
+  color: #ffffff;
+}
+
+:root[data-contrast="high"] .levelup-action {
+  border-color: #ffff00;
+  background: #000000;
+  color: #ffff00;
+}
+
+@media (max-width: 760px) {
+  .levelup-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

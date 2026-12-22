@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   highContrast: false,
   reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   seatedMode: false,
+  cameraMirror: true,
   holdSelectMs: 1400,
 });
 

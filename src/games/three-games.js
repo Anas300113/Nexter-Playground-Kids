@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BowlingScorecard } from '../input/scoring.js';
 import { estimateBowlingPinfall, runnerObstacleHit } from './motion-game-logic.js';
+import { AVATAR_MOTION_CONFIGS, MotionAvatar } from './motion-avatar.js';
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -47,6 +48,7 @@ export class ThreeMiniGames {
     this.mode = null;
     this.onScore = () => {};
     this.onLifeLost = () => {};
+    this.onAnimationError = () => {};
     this.resize();
   }
 
@@ -59,6 +61,8 @@ export class ThreeMiniGames {
   }
 
   start(mode, difficulty = 'easy', speedMultiplier = 1.2) {
+    this.motionAvatar?.dispose();
+    this.motionAvatar = null;
     disposeScene(this.scene);
     this.mode = mode;
     this.difficulty = difficulty;
@@ -72,6 +76,20 @@ export class ThreeMiniGames {
     else if (mode === 'fruits') this.startFruitSlasher();
     else if (mode === 'pets') this.startPatThePets();
     else if (mode === 'cosmic') this.startCosmicDefender();
+    const avatarConfig = AVATAR_MOTION_CONFIGS[mode];
+    if (avatarConfig) {
+      const fallbackRunner = mode === 'beat-hopper' ? this.player : null;
+      this.motionAvatar = new MotionAvatar(
+        this.scene,
+        avatarConfig,
+        (error) => this.onAnimationError(error),
+      );
+      if (fallbackRunner) {
+        this.motionAvatar.ready.then((loaded) => {
+          if (loaded && this.mode === mode) fallbackRunner.visible = false;
+        });
+      }
+    }
     this.resize();
     this.onScore(0);
   }
@@ -167,6 +185,7 @@ export class ThreeMiniGames {
     this.jumpHeight = 0;
     this.jumpVelocity = 0;
     this.playerLane = 0;
+    this.runnerMotionStarted = false;
     this.player = new THREE.Group();
     const suit = makeMaterial('#f97316', 0.48);
     const accent = makeMaterial('#38bdf8', 0.45);
@@ -187,7 +206,7 @@ export class ThreeMiniGames {
       arm.rotation.z = side * -0.28;
       this.player.add(arm);
     }
-    this.player.position.set(0, 0, 1);
+    this.player.position.set(0, 0, -1.5);
     this.scene.add(this.player);
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 56), makeMaterial('#182b4c', 0.88));
@@ -250,6 +269,8 @@ export class ThreeMiniGames {
     this.balloonTimer = 0.5;
     this.puppyJumpHeight = 0;
     this.puppyJumpVelocity = 0;
+    this.puppyCheerCooldown = 0;
+    this.puppyBalanceCooldown = 0;
     this.puppy = new THREE.Group();
     const fur = makeMaterial('#d9904b');
     const cream = makeMaterial('#f7d6a0');
@@ -304,6 +325,8 @@ export class ThreeMiniGames {
 
   updatePuppyBounce(delta, input, playing) {
     if (!playing) return;
+    this.puppyCheerCooldown = Math.max(0, this.puppyCheerCooldown - delta);
+    this.puppyBalanceCooldown = Math.max(0, this.puppyBalanceCooldown - delta);
     this.balloonTimer -= delta;
     if (this.balloonTimer <= 0 && this.puppyBalloons.length < 7) {
       this.spawnPuppyBalloon();
@@ -311,14 +334,24 @@ export class ThreeMiniGames {
     }
     const targetX = (input.x - 0.5) * 7;
     this.puppy.position.x += (targetX - this.puppy.position.x) * delta * 4;
-    if (input.jumpRequested && this.puppyJumpHeight <= 0) this.puppyJumpVelocity = 5.2;
+    if (input.jumpRequested && this.puppyJumpHeight <= 0) {
+      this.puppyJumpVelocity = 5.2;
+      this.motionAvatar?.trigger('jump');
+    }
+    const wasAirborne = this.puppyJumpHeight > 0;
     this.puppyJumpHeight = Math.max(0, this.puppyJumpHeight + this.puppyJumpVelocity * delta);
     this.puppyJumpVelocity -= 12 * delta;
     if (!this.puppyJumpHeight) this.puppyJumpVelocity = 0;
+    if (wasAirborne && this.puppyJumpHeight === 0) this.motionAvatar?.trigger('land');
     this.puppy.position.y = this.puppyJumpHeight;
     const hands = this.handPoints(input);
     this.puppyPaws[0].position.y = clamp(1.3 - (input.leftHand?.y || 0) * 1.5, 0.8, 2.5);
     this.puppyPaws[1].position.y = clamp(1.3 - (input.rightHand?.y || 0) * 1.5, 0.8, 2.5);
+    if (Math.max(input.leftHandSpeed, input.rightHandSpeed) > 0.5 &&
+        this.puppyJumpHeight > 0.2 && this.puppyBalanceCooldown <= 0) {
+      this.motionAvatar?.trigger('balance');
+      this.puppyBalanceCooldown = 0.6;
+    }
     for (let index = this.puppyBalloons.length - 1; index >= 0; index--) {
       const balloon = this.puppyBalloons[index];
       balloon.position.y += balloon.userData.velocity * delta;
@@ -335,10 +368,15 @@ export class ThreeMiniGames {
       if (popped) {
         this.score += 10;
         this.onScore(this.score);
+        if (this.puppyCheerCooldown <= 0) {
+          this.motionAvatar?.trigger('cheer');
+          this.puppyCheerCooldown = 0.8;
+        }
         removeObject(this.scene, balloon);
         this.puppyBalloons.splice(index, 1);
       } else if (balloon.position.y < 0.3) {
         this.onLifeLost();
+        this.motionAvatar?.trigger('wobble');
         removeObject(this.scene, balloon);
         this.puppyBalloons.splice(index, 1);
       }
@@ -354,6 +392,7 @@ export class ThreeMiniGames {
     this.fruits3D = [];
     this.fruitTimer = 0.65;
     this.previousFruitHands = null;
+    this.avatarSwipeCooldown = 0;
   }
 
   spawnFruit() {
@@ -388,12 +427,30 @@ export class ThreeMiniGames {
 
   updateFruitSlasher(delta, input, playing) {
     if (!playing) return;
+    this.avatarSwipeCooldown = Math.max(0, this.avatarSwipeCooldown - delta);
     this.fruitTimer -= delta;
     if (this.fruitTimer <= 0 && this.fruits3D.length < 6) {
       this.spawnFruit();
       this.fruitTimer = Math.max(0.55, 1.1 / Math.max(0.75, this.speedMultiplier));
     }
     const hands = this.handPoints(input);
+    if (Math.max(input.leftHandSpeed, input.rightHandSpeed) > 0.28 &&
+        this.avatarSwipeCooldown <= 0) {
+      const handIndex = input.leftHandSpeed > input.rightHandSpeed ? 0 : 1;
+      const handDelta = this.previousFruitHands?.[handIndex]
+        ? hands[handIndex].clone().sub(this.previousFruitHands[handIndex])
+        : new THREE.Vector3();
+      const handName = handIndex === 0 ? 'left' : 'right';
+      let action = `${handName}-slash`;
+      if (Math.max(input.leftHandSpeed, input.rightHandSpeed) > 0.8) action = 'flick';
+      else if (Math.abs(handDelta.x) > 0.1 && Math.abs(handDelta.y) < 0.08) {
+        action = `${handName}-horizontal`;
+      } else if (Math.abs(handDelta.y) > 0.1 && Math.abs(handDelta.x) < 0.08) {
+        action = `${handName}-vertical`;
+      }
+      this.motionAvatar?.trigger(action);
+      this.avatarSwipeCooldown = 0.45;
+    }
     for (let index = this.fruits3D.length - 1; index >= 0; index--) {
       const fruit = this.fruits3D[index];
       fruit.userData.vy -= 7 * delta;
@@ -415,10 +472,14 @@ export class ThreeMiniGames {
         }
       }
       if (sliced) {
-        if (fruit.userData.bomb) this.onLifeLost();
+        if (fruit.userData.bomb) {
+          this.onLifeLost();
+          this.motionAvatar?.trigger('parry');
+        }
         else {
           this.score += 15;
           this.onScore(this.score);
+          this.motionAvatar?.trigger('combo');
         }
         removeObject(this.scene, fruit);
         this.fruits3D.splice(index, 1);
@@ -438,6 +499,8 @@ export class ThreeMiniGames {
     this.addPlaygroundFloor('#45834a');
     this.pets3D = [];
     this.petTimer = 0.4;
+    this.petActionCooldown = 0;
+    this.petInteractionCount = 0;
   }
 
   spawnPet() {
@@ -474,12 +537,21 @@ export class ThreeMiniGames {
 
   updatePatThePets(delta, input, playing) {
     if (!playing) return;
+    this.petActionCooldown = Math.max(0, this.petActionCooldown - delta);
     this.petTimer -= delta;
     if (this.petTimer <= 0 && this.pets3D.length < 2) {
       this.spawnPet();
       this.petTimer = 1.8;
     }
     const hands = this.handPoints(input);
+    const reach = Math.max(
+      Math.hypot(input.leftHand?.x || 0, input.leftHand?.y || 0),
+      Math.hypot(input.rightHand?.x || 0, input.rightHand?.y || 0),
+    );
+    if (reach > 0.35 && this.petActionCooldown <= 0) {
+      this.motionAvatar?.trigger('reach');
+      this.petActionCooldown = 0.8;
+    }
     for (let index = this.pets3D.length - 1; index >= 0; index--) {
       const pet = this.pets3D[index];
       pet.userData.age += delta;
@@ -489,10 +561,22 @@ export class ThreeMiniGames {
       if (!pet.userData.touched && pet.position.y > -0.1 &&
           hands.some((hand) => hand.distanceTo(pet.position.clone().add(new THREE.Vector3(0, 1, 0))) < 1.05)) {
         pet.userData.touched = true;
-        if (pet.userData.hedgehog) this.onLifeLost();
+        if (pet.userData.hedgehog) {
+          this.onLifeLost();
+          this.motionAvatar?.trigger('react');
+        }
         else {
           this.score += 10;
           this.onScore(this.score);
+          const handSpeed = Math.max(input.leftHandSpeed, input.rightHandSpeed);
+          const action = input.handsUp
+            ? 'offer'
+            : handSpeed > 0.5
+              ? 'scratch'
+              : this.petInteractionCount++ % 2
+                ? 'stroke'
+                : 'pat';
+          this.motionAvatar?.trigger(action);
         }
         removeObject(this.scene, pet);
         this.pets3D.splice(index, 1);
@@ -510,6 +594,9 @@ export class ThreeMiniGames {
     this.camera.lookAt(0, 2, 0);
     this.meteors3D = [];
     this.meteorTimer = 0.5;
+    this.cosmicActionCooldown = 0;
+    this.cosmicAimCooldown = 0;
+    this.cosmicFireCooldown = 0;
     this.cosmicShip = new THREE.Group();
     const hull = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.8, 5), makeMaterial('#7c3aed', 0.4, 0.2));
     hull.rotation.x = -Math.PI / 2;
@@ -554,6 +641,9 @@ export class ThreeMiniGames {
 
   updateCosmicDefender(delta, input, playing) {
     if (!playing) return;
+    this.cosmicActionCooldown = Math.max(0, this.cosmicActionCooldown - delta);
+    this.cosmicAimCooldown = Math.max(0, this.cosmicAimCooldown - delta);
+    this.cosmicFireCooldown = Math.max(0, this.cosmicFireCooldown - delta);
     this.meteorTimer -= delta;
     if (this.meteorTimer <= 0 && this.meteors3D.length < 9) {
       this.spawnMeteor();
@@ -563,6 +653,21 @@ export class ThreeMiniGames {
     this.cosmicShip.position.x += (targetX - this.cosmicShip.position.x) * delta * 5;
     this.energyShield.position.x = this.cosmicShip.position.x;
     this.energyShield.rotation.z = -Math.PI * 0.5 + input.x * Math.PI;
+    if (Math.abs(input.x - 0.5) > 0.3 && this.cosmicActionCooldown <= 0) {
+      this.motionAvatar?.trigger('dodge');
+      this.cosmicActionCooldown = 0.7;
+    }
+    const leftHandRaised = input.leftHand?.y < -0.3;
+    const rightHandRaised = input.rightHand?.y < -0.3;
+    if ((leftHandRaised || rightHandRaised) && this.cosmicAimCooldown <= 0) {
+      this.motionAvatar?.trigger(leftHandRaised && rightHandRaised ? 'aim' : 'aim-single');
+      this.cosmicAimCooldown = 1;
+    }
+    if (Math.max(input.leftHandSpeed, input.rightHandSpeed) > 0.6 &&
+        this.cosmicFireCooldown <= 0) {
+      this.motionAvatar?.trigger('fire');
+      this.cosmicFireCooldown = 0.5;
+    }
     for (let index = this.meteors3D.length - 1; index >= 0; index--) {
       const meteor = this.meteors3D[index];
       meteor.position.x += meteor.userData.vx * delta;
@@ -577,10 +682,12 @@ export class ThreeMiniGames {
         meteor.userData.deflected = true;
         this.score += 15;
         this.onScore(this.score);
+        this.motionAvatar?.trigger('shield');
         meteor.userData.vx = Math.sign(dx || 1) * 5;
         meteor.userData.vy = 2;
       } else if (distance < meteor.userData.radius + 0.55 && !meteor.userData.deflected) {
         this.onLifeLost();
+        this.motionAvatar?.trigger('flinch');
         removeObject(this.scene, meteor);
         this.meteors3D.splice(index, 1);
         continue;
@@ -601,7 +708,10 @@ export class ThreeMiniGames {
       targetX: clamp((aimX - 0.5) * 4, -1.75, 1.75),
       pinsDown: estimateBowlingPinfall(swing, this.standingPins),
       hit: false,
+      releasePlayed: false,
+      followPlayed: false,
     };
+    this.motionAvatar?.trigger('backswing');
     return true;
   }
 
@@ -609,6 +719,7 @@ export class ThreeMiniGames {
     const roll = this.ballRoll;
     if (!roll || roll.hit) return;
     roll.hit = true;
+    const standingBeforeRoll = this.standingPins;
     const targets = this.pins
       .filter((pin) => this.standingPinIds.includes(pin.userData.pinId))
       .sort((a, b) => Math.abs(a.position.x - roll.targetX) - Math.abs(b.position.x - roll.targetX));
@@ -637,6 +748,8 @@ export class ThreeMiniGames {
       this.ballResetAt = this.elapsed + 1.1;
     }
     this.onScore(this.scorecard.score());
+    if (roll.pinsDown >= standingBeforeRoll) this.motionAvatar?.trigger('celebrate');
+    else if (roll.pinsDown === 0) this.motionAvatar?.trigger('frustrate');
   }
 
   updateStrikeLane(delta, input, playing) {
@@ -647,6 +760,14 @@ export class ThreeMiniGames {
       const progress = clamp(this.ballRoll.elapsed / rollDuration, 0, 1);
       this.ball.position.x = THREE.MathUtils.lerp(this.ballRoll.fromX, this.ballRoll.targetX, progress);
       this.ball.position.z = THREE.MathUtils.lerp(6, -12.3, progress);
+      if (progress >= 0.12 && !this.ballRoll.releasePlayed) {
+        this.ballRoll.releasePlayed = true;
+        this.motionAvatar?.trigger('release');
+      }
+      if (progress >= 0.32 && !this.ballRoll.followPlayed) {
+        this.ballRoll.followPlayed = true;
+        this.motionAvatar?.trigger('follow');
+      }
       if (progress >= 0.8) this.finishBowlingRoll();
       if (progress >= 1) {
         this.ballRoll = null;
@@ -672,6 +793,10 @@ export class ThreeMiniGames {
 
   updateBeatHopper(delta, input, playing) {
     if (!playing) return;
+    if (!this.runnerMotionStarted) {
+      this.motionAvatar?.trigger('run');
+      this.runnerMotionStarted = true;
+    }
     this.obstacleTimer -= delta;
     if (this.obstacleTimer <= 0) {
       this.spawnObstacle();
@@ -683,13 +808,23 @@ export class ThreeMiniGames {
     const targetLane = laneInput < 0.36 ? -1 : laneInput > 0.64 ? 1 : 0;
     this.playerLane += (targetLane - this.playerLane) * Math.min(1, delta * 9);
     this.player.position.x = this.playerLane * 1.4;
-    if (input.jumpRequested && this.jumpHeight <= 0) this.jumpVelocity = 6.8;
+    if (input.jumpRequested && this.jumpHeight <= 0) {
+      this.jumpVelocity = 6.8;
+      this.motionAvatar?.trigger('jump');
+    }
+    const wasAirborne = this.jumpHeight > 0;
     if (this.jumpVelocity || this.jumpHeight > 0) {
       this.jumpHeight = Math.max(0, this.jumpHeight + this.jumpVelocity * delta);
       this.jumpVelocity -= 16 * delta;
       this.player.position.y = this.jumpHeight;
       if (this.jumpHeight === 0) this.jumpVelocity = 0;
     }
+    if (wasAirborne && this.jumpHeight === 0) this.motionAvatar?.trigger('land');
+    this.motionAvatar?.setGameplayPosition(
+      this.player.position.x,
+      this.player.position.y,
+      this.player.position.z,
+    );
 
     for (let index = this.obstacles.length - 1; index >= 0; index--) {
       const obstacle = this.obstacles[index];
@@ -704,6 +839,7 @@ export class ThreeMiniGames {
       })) {
         obstacle.userData.hit = true;
         this.onLifeLost();
+        this.motionAvatar?.trigger('stumble');
         this.scene.remove(obstacle);
         obstacle.geometry.dispose();
         obstacle.material.dispose();
@@ -734,10 +870,13 @@ export class ThreeMiniGames {
     if (this.mode === 'fruits') this.updateFruitSlasher(dt, input, input.playing);
     if (this.mode === 'pets') this.updatePatThePets(dt, input, input.playing);
     if (this.mode === 'cosmic') this.updateCosmicDefender(dt, input, input.playing);
+    this.motionAvatar?.update(dt);
     this.renderer.render(this.scene, this.camera);
   }
 
   dispose() {
+    this.motionAvatar?.dispose();
+    this.motionAvatar = null;
     disposeScene(this.scene);
     this.renderer.dispose();
   }

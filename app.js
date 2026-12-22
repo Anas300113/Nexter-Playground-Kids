@@ -571,6 +571,12 @@ class GameEngine {
             return;
           }
         }
+        this.threeGames.onAnimationError = (error) => {
+          console.error('Unable to load character motion:', error);
+          gameLoadStatus.textContent =
+            'The character animation could not load. Check your connection and try the game again.';
+          gameLoadStatus.hidden = false;
+        };
         if (selectionToken !== this.gameSelectionToken) return;
         gameLoadStatus.hidden = true;
         this.gameMode = gameId;

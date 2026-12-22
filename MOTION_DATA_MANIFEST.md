@@ -14,9 +14,10 @@ procedural in the asset manifest. Do not use Motion-X, AMASS, or BABEL in a
 commercial build. Their listed terms limit use to non-commercial research,
 education, or artistic activity, and restrict redistribution.
 
-All six game modes now use the shared Three.js renderer with procedural gameplay
-geometry. The renderer does not yet animate a humanoid avatar; the generated
-motion pack is a separate asset deliverable.
+All six game modes use the shared Three.js renderer with procedural gameplay
+geometry. A low-poly humanoid in each mode is animated with on-demand BVH clips
+from the project-authored pack. Gameplay events are mapped to selected clips;
+the full pack remains available as a separate asset deliverable.
 
 ## Source assessment
 
@@ -151,8 +152,10 @@ exists.
 - **Suitability as runtime gameplay animation:** not validated. The user's camera
   input layer tracks body landmarks, not articulated fingers; hand/finger motion
   here is for rendered characters, not player input.
-- **Rendered avatar integration:** not implemented; the BVH pack is not yet
-  retargeted to or played by an in-game humanoid character.
+- **Rendered avatar integration:** implemented using the pack's shared
+  skeleton; clips are loaded on demand and played on the in-game humanoid.
+  The procedural low-poly rig is a runtime visualization, not a production
+  character model, and not every listed clip currently has a gameplay trigger.
 - **Live camera controls:** not verified with real-camera evidence. MediaPipe
   provides body landmarks, not articulated finger input.
 

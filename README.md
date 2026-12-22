@@ -17,11 +17,12 @@ Live-stream your movements to control puppets, slice flying fruits, pat popping 
 5. **🎳 Strike Lane**: Aim with your body position and roll with a tracked arm swing. A Space-key fallback is available.
 6. **🎵 Beat Hopper**: Lean between lanes and jump over oncoming obstacles. Seated mode supports a two-hand raise; Space is also available.
 
-All six games now use a shared, on-demand Three.js WebGL renderer with procedural
-gameplay geometry. A separate project-authored procedural BVH pack covers the
-manifested actions with finger channels; it is not mocap and is not yet played
-by in-game humanoid characters. No third-party motion files are included. See
-[MOTION_DATA_MANIFEST.md](./MOTION_DATA_MANIFEST.md) for coverage and licensing.
+All six games use a shared, on-demand Three.js WebGL renderer with procedural
+gameplay geometry and a low-poly humanoid animated from lazily loaded BVH clips.
+The project-authored procedural motion pack covers the manifested actions with
+articulated finger channels; it is not mocap. No third-party motion files are
+included. See [MOTION_DATA_MANIFEST.md](./MOTION_DATA_MANIFEST.md) for coverage
+and licensing.
 
 ---
 
@@ -89,7 +90,8 @@ sequenceDiagram
 1. **Camera Sensor Core (`pose-tracker.js`)**: Uses MediaPipe Tasks Vision and filtered body landmarks for position, jump, leg, and hand-swing events. It does not track articulated finger joints.
 2. **Gateway Game Router (`app.js`)**: Coordinates onboarding, pause/results, and gameplay. It routes tracking events to the active game renderer.
 3. **Game Rendering**: All six modes dynamically load Three.js into a separate WebGL canvas. The legacy 2D canvas remains for compatibility but is not used by the six game modes.
-4. **Web Audio FX Synthesizer (`SoundSynth`)**: Encompasses real-time procedural synthesizers wrapped in robust error bounds. It generates playful SFX dynamically on-the-fly, completely bypassing static file dependencies.
+4. **Motion Avatars (`motion-avatar.js`)**: Loads BVH index and clips only when a game starts, builds an articulated low-poly humanoid, and plays mapped game-event actions. The runner keeps its existing character as a loading fallback; motion-load errors are reported in the game status.
+5. **Web Audio FX Synthesizer (`SoundSynth`)**: Encompasses real-time procedural synthesizers wrapped in robust error bounds. It generates playful SFX dynamically on-the-fly, completely bypassing static file dependencies.
 
 ---
 
